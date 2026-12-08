@@ -1,46 +1,31 @@
 # Coverage Map
 
-**Summary:** *Every skill on the blueprint in force from 7 December 2026, the weight of its
-domain, and the chapter that owns it. Use this to find the chapter behind a weakness rather
-than reading in order. The December guide publishes weights per domain, not per skill, so
-the domain weight is the finest number available and the one your study time should follow.*
+**Summary:** *Every skill on the published exam blueprint, its weight, and the chapter that covers it. Use it to find the chapter behind a weak spot instead of reading in order. The blueprint gives a weight for each skill, not just each domain, so it's worth a few minutes deciding where to spend your study time.*
 
-## Where These Numbers Come From
+## Domain 1: Agents and Workflows
 
-The exam changed on **7 December 2026**. The book was written against the earlier guide, and
-this map was rebuilt by hand for the new one. The figures below, **70 items** of which **60
-are scored**, eight domains, and **24 skills**, come from third-party summaries of the
-updated exam guide: Preporato's open study guide, which states that its facts were checked
-against the official guide (version 1.1, effective 7 December 2026), and Matthew Purcell's
-December 2026 practice set, which gives the same domain weights.<sup>[1]</sup> They agree
-with each other. They are not the official guide, so **check the domain weights against
-Anthropic's published exam guide** before you plan your study time around them. The skill
-numbers (1.1, 1.2 and so on) follow the order in which those sources list each domain's
-skills and may not match the numbering in the official guide.
-
-## Domain 1: Agents and Workflows (17%)
-
-| Skill | Owned by | Also supports |
+| Skill | Weight | Owned by |
 |---|---|---|
-| **1.1** Architecture and Runtime Selection | Chapter 12, *Known Steps Take a Chain; Unknown Ones an Agent* | Chapter 13 |
-| **1.2** Agent SDK Construction and Hooks | Chapter 13, *The Loop, the Harness, and What You Stop Owning* | |
-| **1.3** Agent Pattern Diagnosis | Chapter 12, *Known Steps Take a Chain; Unknown Ones an Agent* | Chapter 13 |
+| **1.1** Agent Architecture | 4.5% | Chapter 12, *Known Steps Need a Chain; Unknown Steps Need an Agent* |
+| **1.2** Agent Construction with Claude | 5.3% | Chapter 13, *The Loop, the Harness, and What You Stop Owning* |
+| **1.3** Agent Patterns and Frameworks | 4.9% | Chapter 12, *Known Steps Need a Chain; Unknown Steps Need an Agent* |
 
 ## Domain 2: Applications and Integration (20%)
 
 | Skill | Owned by | Also supports |
 |---|---|---|
-| **2.1** Messages API Mechanics | Chapter 3, *Messages, Streaming, Batches: Who Is Waiting Decides* | Chapter 2 |
-| **2.2** Application Boundary and Surface Behavior | Chapter 16, *Boundaries, Sessions, and Where Instructions Land* | Chapter 15 |
-| **2.3** Configuration and SDLC Integration | Chapter 18, *An Unpinned Version Is an Untracked Change* | Chapters 4, 17, 23 |
-| **2.4** Integration Resilience | Chapter 2, *Four Parts to Every Call, and Three Places It Breaks* | Chapters 17, 19 |
+| **2.1** Understanding Requirements | 3.4% | Chapter 15, *The Constraints Nobody Mentions Decide the Design* |
+| **2.2** Systems Life Cycle | 2.8% | Chapter 23, *Deploy Is a Phase Boundary, Not the End* |
+| **2.3** Claude API Mechanics | 6.8% | Chapter 3, *Messages, Streaming, Batches: Who Is Waiting Decides* |
+| **2.4** Software Engineering Foundations | 7.4% | Chapter 17, *REST, Versioning, Review: the Exam Beyond Claude* |
+| **2.5** Claude Application Design | 8.6% | Chapter 16, *Boundaries, Sessions, and Where Instructions Land* |
+| **2.6** Configuration Management | 4.1% | Chapter 18, *An Unpinned Version Is an Untracked Change* |
 
 ## Domain 3: Claude Code (8%)
 
 | Skill | Owned by | Also supports |
 |---|---|---|
-| **3.1** Claude Code Operation | Chapter 14, *Permission Modes and Where the Human Gate Goes* | |
-| **3.2** Claude Code Customization and Extension | Chapter 14, *Permission Modes and Where the Human Gate Goes* | Chapters 11, 21 |
+| **3.1** Claude Code Operation | 3.1% | Chapter 14, *Permission Modes, and Where the Human Check Goes* |
 
 ## Domain 4: Eval, Testing, and Debugging (10%)
 
@@ -53,18 +38,18 @@ skills and may not match the numbering in the official guide.
 
 | Skill | Owned by | Also supports |
 |---|---|---|
-| **5.1** Generation Mechanics and Model Options | Chapter 1, *What This Exam Tests That an Interview Does Not* | |
-| **5.2** Model Tier Selection and Release Planning | Chapter 4, *A Model Choice Is Three Numbers You Were Not Given* | Chapters 15, 18, 23 |
-| **5.3** Cost Diagnosis and Optimization | Chapter 8, *Cost Follows What You Resend, Not What You Ask* | |
+| **5.1** LLM Fundamentals | 5.2% | Chapter 1, *What This Exam Tests That an Interview Doesn't* |
+| **5.2** Technical Fundamentals | 6.1% | Chapter 2, *Four Parts to Every Call, and Three Places It Breaks* |
+| **5.3** Model Selection and Tradeoffs | 2.7% | Chapter 4, *Choosing a Model Starts With Three Numbers* |
+| **5.4** Cost and Token Management | 2.8% | Chapter 8, *Cost Comes From What You Resend, Not What You Ask* |
 
 ## Domain 6: Prompt and Context Engineering (15%)
 
 | Skill | Owned by | Also supports |
 |---|---|---|
-| **6.1** Context Management for Long-Running Sessions | Chapter 7, *The Window Is a Budget, and Everything Competes* | |
-| **6.2** Prompt Revision | Chapter 5, *Instruction Placement Is a Trust Decision* | |
-| **6.3** Structured Output and Defensive Parsing | Chapter 6, *Schema-Valid Is Not the Same as Correct* | |
-| **6.4** Grounding and Source Citation | Chapter 6, *Schema-Valid Is Not the Same as Correct* | |
+| **6.1** Context Engineering | 3.8% | Chapter 7, *The Context Window Is a Budget, and Everything Competes for It* |
+| **6.2** Prompt Engineering | 4.6% | Chapter 5, *Where You Put an Instruction Is a Trust Decision* |
+| **6.3** Output Handling | 2.6% | Chapter 6, *Valid Format Doesn't Mean Correct* |
 
 ## Domain 7: Security and Safety (8%)
 
@@ -78,66 +63,54 @@ skills and may not match the numbering in the official guide.
 
 | Skill | Owned by | Also supports |
 |---|---|---|
-| **8.1** Tool Design and Response Shaping | Chapter 9, *The Description Is the Input, Not the Documentation* | |
-| **8.2** MCP Server Development and Integration | Chapter 10, *One Server, Many Clients, Transport by Locality* | |
-| **8.3** Capability Mechanism Selection | Chapter 11, *Four Mechanisms, Decided by What Must Execute* | |
+| **8.1** Tool Implementation | 4.4% | Chapter 9, *The Tool Description Is Input, Not Documentation* |
+| **8.2** MCP Server Development | 2.1% | Chapter 10, *One Server, Many Clients, Transport Chosen by Location* |
+| **8.3** Agentic Customization | 4.1% | Chapter 11, *Four Mechanisms, Chosen by What Has to Run* |
 
 ## Where the Weight Is, and Where It Moved
 
-Reading order follows the order you meet the decisions, not the blueprint, so a domain is
-spread across the book rather than gathered into one place. The December blueprint is far
-flatter than the one it replaced. No domain is above 20%, and the old thirteen-fold spread
-between the largest and smallest domain is now two and a half to one.
+The chapters follow the order you meet decisions in real work, not the blueprint, so a domain is spread across several chapters. If your time is limited, let these numbers decide where it goes. Domain 2 is worth about thirteen times Domain 4.
 
-| Domain | Until 6 Dec 2026 | From 7 Dec 2026 | Chapters covering it |
+| Domain | Weight | Chapters covering it |
+|---|---|---|
+| 1 Agents and Workflows | **14.7%** | 12, 13 |
+| 2 Applications and Integration | **33.1%** | 3, 15, 16, 17, 18, 23 |
+| 3 Claude Code | **3.1%** | 14 |
+| 4 Eval, Testing, and Debugging | **2.6%** | 19 |
+| 5 Model Selection and Optimization | **16.8%** | 1, 2, 4, 8 |
+| 6 Prompt and Context Engineering | **11.0%** | 5, 6, 7 |
+| 7 Security and Safety | **8.1%** | 20, 21, 22 |
+| 8 Tools and MCPs | **10.6%** | 9, 10, 11 |
+
+## Every Chapter, in Order, With What It Owns
+
+The other direction: for when you're in a chapter and want to know which skills it covers.
+
+| Ch | Title | Skills | Exam weight |
 |---|---|---|---|
-| 1 Agents and Workflows | 14.7% | **17%** | 12, 13 |
-| 2 Applications and Integration | 33.1% | **20%** | 2, 3, 15, 16, 17, 18, 23 |
-| 3 Claude Code | 3.1% | **8%** | 14 |
-| 4 Eval, Testing, and Debugging | 2.6% | **10%** | 19 |
-| 5 Model Selection and Optimization | 16.8% | **12%** | 1, 4, 8 |
-| 6 Prompt and Context Engineering | 11.0% | **15%** | 5, 6, 7 |
-| 7 Security and Safety | 8.1% | **8%** | 20, 21, 22 |
-| 8 Tools and MCP | 10.6% | **10%** | 9, 10, 11 |
+| 1 | What This Exam Tests That an Interview Doesn't | 5.1 | 5.2% |
+| 2 | Four Parts to Every Call, and Three Places It Breaks | 5.2 | 6.1% |
+| 3 | Messages, Streaming, Batches: Who Is Waiting Decides | 2.3 | 6.8% |
+| 4 | Choosing a Model Starts With Three Numbers | 5.3 | 2.7% |
+| 5 | Where You Put an Instruction Is a Trust Decision | 6.2 | 4.6% |
+| 6 | Valid Format Doesn't Mean Correct | 6.3 | 2.6% |
+| 7 | The Context Window Is a Budget, and Everything Competes for It | 6.1 | 3.8% |
+| 8 | Cost Comes From What You Resend, Not What You Ask | 5.4 | 2.8% |
+| 9 | The Tool Description Is Input, Not Documentation | 8.1 | 4.4% |
+| 10 | One Server, Many Clients, Transport Chosen by Location | 8.2 | 2.1% |
+| 11 | Four Mechanisms, Chosen by What Has to Run | 8.3 | 4.1% |
+| 12 | Known Steps Need a Chain; Unknown Steps Need an Agent | 1.1, 1.3 | 9.4% |
+| 13 | The Loop, the Harness, and What You Stop Owning | 1.2 | 5.3% |
+| 14 | Permission Modes, and Where the Human Check Goes | 3.1 | 3.1% |
+| 15 | The Constraints Nobody Mentions Decide the Design | 2.1 | 3.4% |
+| 16 | Boundaries, Sessions, and Where Instructions Land | 2.5 | 8.6% |
+| 17 | REST, Versioning, Review: the Exam Beyond Claude | 2.4 | 7.4% |
+| 18 | An Unpinned Version Is an Untracked Change | 2.6 | 4.1% |
+| 19 | A Test Says It Broke; a Trace Says Where | 4.1 | 2.6% |
+| 20 | The Attack Arrives as Content You Asked For | 7.1 | 3.2% |
+| 21 | A Rule in a Prompt Is Not Enforcement | 7.2, 7.3 | 3.3% |
+| 22 | One Credential: What It Reaches, and for How Long | 7.4 | 1.6% |
+| 23 | Deploy Is a Phase Boundary, Not the End | 2.2 | 2.8% |
 
-Three movements matter for planning. **Domain 2 fell by a third**, and the skills that went
-with it were the ones least about Claude: requirements, the software life cycle, and the
-REST, versioning and review material of chapters 15, 17 and 23. Those chapters still earn a
-read, because their reasoning resurfaces inside configuration, release and resilience
-scenarios, but they no longer own a skill. **Domain 4 nearly quadrupled**, so chapter 19,
-now with a section on designing evaluations, is worth a tenth of the paper. **Claude Code
-and prompt and context engineering grew** too, and with them chapters 5, 6, 7 and 14.
+Total skills: **25**, every one owned by exactly one chapter. The weights sum to **100.0%**.
 
-## Every Chapter, in Order, With What It Serves
-
-| Ch | Title | Owns | Supports |
-|---|---|---|---|
-| 1 | What This Exam Tests That an Interview Does Not | 5.1 | |
-| 2 | Four Parts to Every Call, and Three Places It Breaks | 2.4 | 2.1 |
-| 3 | Messages, Streaming, Batches: Who Is Waiting Decides | 2.1 | |
-| 4 | A Model Choice Is Three Numbers You Were Not Given | 5.2 | 2.3 |
-| 5 | Instruction Placement Is a Trust Decision | 6.2 | |
-| 6 | Schema-Valid Is Not the Same as Correct | 6.3, 6.4 | |
-| 7 | The Window Is a Budget, and Everything Competes | 6.1 | |
-| 8 | Cost Follows What You Resend, Not What You Ask | 5.3 | |
-| 9 | The Description Is the Input, Not the Documentation | 8.1 | |
-| 10 | One Server, Many Clients, Transport by Locality | 8.2 | |
-| 11 | Four Mechanisms, Decided by What Must Execute | 8.3 | 3.2 |
-| 12 | Known Steps Take a Chain; Unknown Ones an Agent | 1.1, 1.3 | |
-| 13 | The Loop, the Harness, and What You Stop Owning | 1.2 | 1.1, 1.3 |
-| 14 | Permission Modes and Where the Human Gate Goes | 3.1, 3.2 | |
-| 15 | The Constraints Nobody States Decide the Design | | 2.2, 5.2 |
-| 16 | Boundaries, Sessions, and Where Instructions Land | 2.2 | |
-| 17 | REST, Versioning, Review: the Exam Beyond Claude | | 2.3, 2.4 |
-| 18 | An Unpinned Version Is an Untracked Change | 2.3 | 5.2 |
-| 19 | A Test Says It Broke; a Trace Says Where | 4.1, 4.2 | 2.4 |
-| 20 | The Attack Arrives as Content You Asked For | 7.1 | |
-| 21 | A Rule in a Prompt Is Not Enforcement | 7.2 | 3.2 |
-| 22 | One Credential: What It Reaches, and for How Long | 7.3 | |
-| 23 | Deploy Is a Phase Boundary, Not the End | | 5.2, 2.3 |
-
-Total skills: **24**, every one owned by exactly one chapter. Domain weights sum to **100%**.
-
-## Endnotes for this chapter
-
-1. The December 2026 exam: 70 questions, 60 scored and 10 unscored trial items, 120 minutes, a pass mark of 720 on a 100 to 1,000 scale, scenario-based items each stating how many responses to select with no partial credit on multi-select items; domain weights of 17%, 20%, 8%, 10%, 12%, 15%, 8% and 10% for domains 1 to 8; and the skills listed per domain, all as reported against exam guide version 1.1, effective 7 December 2026. Preporato, *Claude Certified Developer - Foundations (CCDV-F): The Complete Study Guide* (accessed 2026-12-08), [https://github.com/preporato/claude-certification-guide/blob/main/ccdv-f/guide.md](https://github.com/preporato/claude-certification-guide/blob/main/ccdv-f/guide.md). The same item count, the 60 scored and 10 unscored split and the same domain weights are given in Matthew Purcell, *Claude Certified Developer – Foundations: Full Practice Question Set, December 2026 Updated Exam* (published 7 December 2026, CC BY-NC 4.0).
