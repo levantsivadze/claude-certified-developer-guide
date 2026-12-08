@@ -96,6 +96,8 @@ Set **`"stream": true`** and the response comes back incrementally over **server
 
 New event types may be added under the **versioning policy**, so **unknown types are skipped** rather than fatal.<sup>[5]</sup>
 
+**Tool input streams as fragments of one JSON string.** A `tool_use` block fills through **`input_json_delta`** events, each carrying a **`partial_json`** piece. The documented pattern is to **accumulate the pieces per block `index`** and **parse once that block's `content_block_stop` arrives**.<sup>[15]</sup> Parsing each fragment as it lands fails on most of them, and the fragment that happens to parse, an array cut off after its second element, is **valid JSON and the wrong input**. Dispatching a tool on it is worse than failing.
+
 There is also a use for streaming that has **nothing to do with anybody watching**. The **SDKs can stream internally** and hand back the same complete message object an ordinary call returns. They require it for requests with a **large `max_tokens` value**. The reason is mundane. A long generation on one non-streamed call **runs into HTTP timeouts**.<sup>[5]</sup> That is transport, wearing the same parameter.
 
 **Streaming adopted as a throughput fix** is the named anti-pattern. The words start appearing sooner. The total **generation time does not shrink**. The token cost is unchanged. A backend job that assembles the whole message before acting has **gained event-handling code** and nothing else. Streaming answers one requirement, and the requirement is that a human is watching.
@@ -113,6 +115,8 @@ Below those hard limits sits a quieter one. Each model has a **maximum native re
 **PDFs enter as `document` blocks** and take the same three routes. The cost model is what to carry away. Each page is rendered as an image as well as read as text, so a **PDF is billed both ways**.<sup>[7]</sup> **Page count drives the total**, not file size. And both the size ceiling and the page ceiling apply to the **whole request payload** rather than to the document alone.<sup>[7]</sup>
 
 Which is where the **Files API** earns its place. **Upload once**, get a **`file_id`**, reference that identifier in as many later requests as you like instead of **re-encoding the content** each time.<sup>[8]</sup> **Base64 resent every turn** is the anti-pattern it fixes, and it is invisible until a conversation about one **scanned contract** has carried that contract up the wire on **every single turn**.
+
+The **block has to match the file**. A `file_id` goes in a **`document`** block for PDF and plain text, an **`image`** block for images, and a **`container_upload`** block for datasets the **code execution** tool will work on. Formats the document block does not accept, such as **.docx** and **.xlsx**, are **converted to text first**; files already in plain text, such as **.csv**, can be read as text or handed to the container.<sup>[16]</sup> Reading a spreadsheet and **computing totals from it** are different jobs. The first is reading; the second belongs in the container, where the arithmetic is code rather than an estimate.
 
 **Availability** is worth a glance before you design around it. The **Files API** is offered on the **first-party API** and, in **beta**, on some of the **cloud paths**, and not on all of them.<sup>[9]</sup>
 
@@ -179,6 +183,102 @@ Match on what the **scenario** is doing rather than on the **industry** it is dr
 
 One habit does **more work** than the table. **Name the waiting party out loud** before evaluating any option, then ask whether the option acts on **delivery**, on **cost**, on **shape**, or on **capability**. Most wrong answers on this material are **correct answers** to one of the other three.
 
+## Worked Examples From the December 2026 Practice Set
+
+The 7 scenarios below are adapted from Matthew Purcell's *Claude Certified Developer – Foundations: Full Practice Question Set, December 2026 Updated Exam*, used under the Creative Commons Attribution-NonCommercial 4.0 licence (CC BY-NC 4.0). The organisations are fictional and come from that set; the wording has been shortened, and the reasoning ties each answer back to this chapter. These are practice items written by a third party, not questions from the exam. Read the scenario and choose before reading the answer.
+
+### Practice 2.1: Two Tool Calls and a Sentence in Between
+
+A booking assistant at Kittiwake Airlines receives an assistant message with two `tool_use` blocks. The code runs both tools, then sends two user messages: the first holds the text "Here are the results" followed by the first `tool_result`, the second holds the other `tool_result`. The API returns a 400 saying `tool_use` ids were found without `tool_result` blocks immediately after. What produces a valid request?
+
+- **A.** Retry the same request with exponential backoff and jitter.
+- **B.** Disable parallel tool use and leave the layout as it is.
+- **C.** Send one user message straight after the assistant message, with both `tool_result` blocks first and any text after them.
+- **D.** Send the text with the first result now and the second result after the model's next reply.
+
+**Answer: C.** Every `tool_use` needs its matching `tool_result` in the user message that **immediately** follows, paired by `tool_use_id`, and the results come before any text in that message. This is the "paired by identifier, not by position or by narration" rule from this chapter.
+
+**The others.** A retries a request that is invalid by construction. B dodges the two-result case but still puts text ahead of the result. D leaves the second call unanswered, which is the error being reported.
+
+### Practice 2.2: Dispatching a Tool Before Its Input Has Finished Arriving
+
+A pricing assistant at Juniper & Wren streams responses and wants to run tools as soon as their inputs are known. The handler calls `JSON.parse` on the `partial_json` of every `input_json_delta` event and dispatches the tool when parsing succeeds. In production it throws on most events, and once it dispatched a tool with an incomplete list of discounts. What makes it correct?
+
+- **A.** Wrap each parse in a try/catch and dispatch the first time parsing succeeds.
+- **B.** Accumulate the `partial_json` strings per block index and parse once that block's `content_block_stop` arrives.
+- **C.** Use a non-streaming request for any turn that might call a tool.
+- **D.** Wait for `message_stop`, then read the tool input from the final text block.
+
+**Answer: B.** Tool input streams as **fragments of one JSON string**, and only the closed block is guaranteed complete. A fragment that happens to parse, such as a list cut off after its second element, is valid JSON and the wrong input, which is exactly what dispatched the short discount list.
+
+**The others.** A is the bug that already happened. C cannot be decided in advance, because the model chooses during the turn whether to call a tool. D looks in the wrong place: tool input arrives in the `tool_use` block's deltas, not in a text block.
+
+### Practice 2.3: Line One Is Not Title One
+
+Quarry Lane Books re-tags its 400,000-title catalogue each weekend through the Message Batches API. The script pairs line 1 of the results with title 1 of the input, and so on. On Monday thousands of titles carry another book's tags, and about 2% have none. What fixes both defects?
+
+- **A.** Match each result by `custom_id`; resubmit expired and server-errored requests, and correct invalid ones before resending.
+- **B.** Move the job to the synchronous Messages API with a pool of parallel workers.
+- **C.** Sort results by completion time before pairing, and rerun the whole batch if lines are missing.
+- **D.** Submit much smaller batches and keep pairing by position.
+
+**Answer: A.** Batch results **do not come back in request order**, so `custom_id` is the only reliable key. And individual requests end in one of four result types; the ones that `errored` or `expired` have to be detected and resubmitted, after fixing any that failed validation.
+
+**The others.** B doubles the price and meets rate limits for work nobody is waiting on. C sorts by a value unrelated to input order and reprocesses 98% of the work to recover 2%. D relies on an ordering guarantee that does not exist at any batch size.
+
+### Practice 2.4: Briefs That Stop After Ten Searches
+
+A market-brief feature at Okapi Travel uses the server-side web search tool. The loop handles `tool_use` and treats every other stop reason as the end of the answer. Broad briefs stop abruptly after about ten searches, and the logs show `stop_reason` `pause_turn`. How should the loop handle these?
+
+- **A.** Raise `max_tokens` and resend.
+- **B.** Add a user message saying "Please continue".
+- **C.** Append the response content unchanged as an assistant message and send the request again with the same tools.
+- **D.** Run the pending searches in your own code and return them as `tool_result` blocks.
+
+**Answer: C.** `pause_turn` means the **server-side loop hit its iteration limit** and the turn is unfinished. The continuation is the response itself, sent back as it stands, so the server picks up where it paused. This is the `tool_use` and `pause_turn` pair from the stop-reason table: both unfinished, continued differently.
+
+**The others.** A confuses the pause with `max_tokens`. B inserts a user turn where the documented continuation is the unchanged assistant content. D treats a server tool as a client tool; the searches run on Anthropic's side, not in your code.
+
+### Practice 2.5: Every 200 Treated as an Answer
+
+A claims-intake service at Bellwether Insurance treats every HTTP 200 as a completed answer. An audit finds two patterns. In one, `stop_reason` is `refusal` and the service retries the identical request on the same model five times. In the other, `stop_reason` is `max_tokens`, the last block is a `tool_use`, and the service runs the tool with whatever input arrived. Which **two** changes are correct?
+
+- **A.** On refusal, wait for `retry-after` and resend to the same model.
+- **B.** On either, shorten the history and resend.
+- **C.** On refusal, stop retrying the identical request; route it to a fallback model or a person.
+- **D.** On `max_tokens` with a trailing `tool_use`, discard the partial call and resend with a higher `max_tokens`.
+- **E.** On `max_tokens`, run the tool if the truncated input still parses.
+
+**Answer: C and D.** A stop reason arrives on a successful response and says **why generation ended**. Resending the identical request does not change a refusal, which this chapter files under "retry elsewhere". A `tool_use` cut off by the output limit is incomplete and must not run.
+
+**The others.** A confuses a refusal with a 429. B addresses neither cause. E runs a call whose arguments may be cut short even though they parse, which is worse than an obvious failure.
+
+### Practice 2.7: Handwriting in the Corner of a Huge Photo
+
+Inspectors at Saffron Surveyors photograph site plans at 6,000 by 4,000 pixels. The service sends each photo as a base64 image after a text block asking Claude to read the handwritten dimensions in one corner. Claude describes the plan well but misreads most of the small figures. What most directly helps?
+
+- **A.** Re-encode each photo as lossless PNG.
+- **B.** Crop to the region with the figures, and place the image before the question.
+- **C.** Upload through the Files API once and reference it by `file_id`.
+- **D.** Send the photo twice, before and after the question.
+
+**Answer: B.** Images above the model's native resolution are **downscaled before the model sees them**, so small writing in a large photo can become illegible. Cropping keeps the detail in the pixels that survive, and the documentation prefers images ahead of the text that refers to them.
+
+**The others.** A removes compression artefacts but the image is still scaled down. C changes how the bytes travel, not which pixels the model sees. D doubles the image tokens without adding detail.
+
+### Practice 2.14: PDFs Work, Word and CSV Do Not
+
+A document-intake service at Larkspur Bank uploads every customer file through the Files API and references each `file_id` in a `document` block. PDFs work. Word documents and CSV exports fail with a 400 invalid file type error. Analysts need Claude to read the Word documents and compute totals from the CSVs. Which correction fits each format?
+
+- **A.** Paste the CSVs into the prompt as text, and send the Word files unchanged in document blocks.
+- **B.** Convert Word documents to text or PDF, and pass CSVs in a `container_upload` block with code execution.
+- **C.** Retry the failed requests until the Files API finishes processing.
+- **D.** Convert every file, CSVs included, to PDF and send them as documents.
+
+**Answer: B.** The content block has to match the file type: `document` takes PDF and plain text, `image` takes images, and datasets for analysis go to the code execution container through `container_upload`. Formats such as `.docx` are converted first. A CSV can be read as plain text, but the container route is for **computing** with it.
+
+**The others.** A leaves the arithmetic to the model and the Word files still fail. C treats a deterministic validation error as transient. D gets every file accepted, then estimates totals from a rendered table instead of computing them.
+
 ## What to Remember
 
 - The **Messages API is stateless**, so **every call carries the whole history**: a **model**, a **`max_tokens` ceiling**, a **`messages` list** of role-and-content turns, and **standing instructions** in a **top-level `system` field** rather than in any turn.
@@ -223,3 +323,7 @@ One habit does **more work** than the table. **Name the waiting party out loud**
 13. Accessing Claude in Microsoft Foundry bills Claude usage through the Azure Marketplace and manages cost through the Azure subscription, with resources holding security and billing configuration and deployments being the model instances called through the API. Anthropic, *Claude in Microsoft Foundry* (Claude Platform Docs, accessed 2026-09-09), [https://platform.claude.com/docs/en/build-with-claude/claude-in-microsoft-foundry](https://platform.claude.com/docs/en/build-with-claude/claude-in-microsoft-foundry)
 
 14. Each model has a maximum native image resolution, expressed as a long-edge limit and a visual-token limit, and images larger than either limit are downscaled before processing, to the largest size that fits the limits while preserving aspect ratio; the high-resolution tier (Claude 4.7 and later models) allows a 2,576-pixel long edge and the standard tier 1,568 pixels; Claude works best when images come before text, and an image-then-text structure is preferred where the use case allows. Anthropic, *Vision* (Claude Platform Docs, accessed 2026-12-08), [https://platform.claude.com/docs/en/build-with-claude/vision](https://platform.claude.com/docs/en/build-with-claude/vision)
+
+15. Tool-use input streams as `input_json_delta` events whose `partial_json` strings are partial JSON; each content block carries an `index` matching its position in the final message's `content` array, and the deltas can be accumulated and parsed once the block's `content_block_stop` event arrives. Anthropic, *Streaming Messages* (Claude Platform Docs, accessed 2026-12-08), [https://platform.claude.com/docs/en/build-with-claude/streaming](https://platform.claude.com/docs/en/build-with-claude/streaming)
+
+16. A file uploaded through the Files API is referenced by its `file_id` in a `document`, `image` or `container_upload` block; PDF and plain text use `document`, images use `image`, and datasets for the code execution tool use `container_upload`; file types the `document` block does not support, such as .docx and .xlsx, are converted to plain text, and files already in plain text, such as .csv and .md, can be read in directly. Anthropic, *Files API* (Claude Platform Docs, accessed 2026-12-08), [https://platform.claude.com/docs/en/build-with-claude/files](https://platform.claude.com/docs/en/build-with-claude/files)

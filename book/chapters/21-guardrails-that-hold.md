@@ -79,6 +79,8 @@ The **deterministic rule handed back to the model** is the anti-pattern, and it 
 
 Two documented behaviours finish it. A **`PreToolUse` hook fires** before any **permission-mode check**, in every mode, and a deny from it blocks the tool even in **bypass mode**, which is what lets policy survive a user changing their own settings. The reverse does not hold: a **hook returning allow** does not defeat a **deny rule**, so **hooks tighten and never loosen**.<sup>[2]</sup>
 
+The **order of evaluation** explains a failure that looks like a bug. In the Agent SDK a tool call passes **hooks, then deny rules, then ask rules, then the permission mode, then allow rules**, and only then reaches a **`canUseTool` callback**. In **`bypassPermissions`** the mode step approves the call, so the callback **is never consulted**; the TypeScript SDK warns about exactly that configuration.<sup>[5]</sup> A safeguard written as a callback in a bypass-mode agent is a safeguard that does not run. A **hook**, or a **deny rule**, sits ahead of the mode and holds in every mode.
+
 Scope them where the **consequence lives**. Hooks on every action buy you **latency** on the ones that could not hurt anybody, and the repairs that look adjacent all **remove enforcement** instead of aiming it: **turning hooks off** during a rework, running the agent less often, or **relocating the rule** into the prompt. Keep them on **destructive operations and sensitive access**.
 
 Two limits keep an aimed hook honest. A **matcher names the tool, not the effect**: Claude can **rewrite a file** by running a **shell command**, and a hook matching the **file-editing tools** does not fire when that happens, which is why compliance scanning uses a **`Stop` hook** that inspects the working tree once per turn.<sup>[2]</sup><sup>[3]</sup> And the **argument-level filter** that keeps a hook from spawning on irrelevant calls **fails open** when a command cannot be parsed, which is why the documentation directs a **hard allow or deny** to the permission system instead.<sup>[2]</sup> Scope with the **best-effort filter**. Enforce with the layer that does not **fail open**.
@@ -103,6 +105,37 @@ Wrong answers here describe **controls that exist**, that experienced humans bui
 
 One habit transfers past the table. For any control offered, **describe the run** where the **model has already been steered** and say what that control still does on it. An answer that stops at making the **attempt rarer** has told you where the control belongs, which is **above the floor** rather than at it.
 
+## Worked Examples From the December 2026 Practice Set
+
+The 2 scenarios below are adapted from Matthew Purcell's *Claude Certified Developer – Foundations: Full Practice Question Set, December 2026 Updated Exam*, used under the Creative Commons Attribution-NonCommercial 4.0 licence (CC BY-NC 4.0). The organisations are fictional and come from that set; the wording has been shortened, and the reasoning ties each answer back to this chapter. These are practice items written by a third party, not questions from the exam. Read the scenario and choose before reading the answer.
+
+### Practice 7.3: Destructive SQL Must Be Impossible
+
+A reporting agent at Yellowbox Storage runs SQL through a `run_sql` tool that connects with the database owner's credentials. It also reads free-text customer notes, which anyone can write. Security wants destructive statements to be impossible even if a note tells the agent to run them. Which **two** controls achieve this?
+
+- **A.** Write every statement to an audit table.
+- **B.** A second model call that reviews and approves each statement.
+- **C.** Connect `run_sql` with a read-only database role.
+- **D.** State in capitals in the system prompt that DROP, DELETE and UPDATE must not be run.
+- **E.** A `PreToolUse` hook that denies any `run_sql` call that is not a single SELECT.
+
+**Answer: C and E.** "Impossible" requires **enforcement outside the model**: least privilege at the database, so a destructive statement fails whatever is sent, and a deterministic hook that stops it before it is sent. A rule in a prompt is not enforcement.
+
+**The others.** A records the damage. B is another model that can be persuaded. D is the rule a malicious note is written to override.
+
+### Practice 7.4: A Callback That Was Never Asked
+
+An unattended build agent at Ashgrove Outdoor runs in a container with `permission_mode` set to `bypassPermissions`. The one rule that must hold is that it never pushes to main. The safeguard is a `can_use_tool` callback that rejects `git push` to main, yet a push went through last week. Why, and what would hold?
+
+- **A.** `allowed_tools` overrode the callback; remove Bash from it.
+- **B.** The model retried with different wording; add the rule to the system prompt.
+- **C.** The callback matched only exact text; widen its pattern.
+- **D.** In `bypassPermissions`, calls are approved before `can_use_tool` is consulted; use a `PreToolUse` hook that denies the push.
+
+**Answer: D.** Order decides. Permission evaluation runs hooks, then deny rules, then ask rules, then the mode, then allow rules, and only then the callback. In bypass mode the mode step approves the call, so the callback is **never reached**. A hook runs first in every mode.
+
+**The others.** A misdescribes the order and breaks the build agent. B moves enforcement into instructions. C makes a callback that is never called more thorough.
+
 ## What to Remember
 
 - A **guardrail holds** on a run where the **model decided wrongly**. **Sort every control** by two questions: does it **need the model's cooperation**, and does it **run before the effect lands**. Controls needing cooperation **set a rate**; controls running after the effect **produce a record**.
@@ -124,3 +157,5 @@ One habit transfers past the table. For any control offered, **describe the run*
 3. `PostToolUse` hooks fire after a tool has already executed successfully, with input carrying both the arguments sent to the tool and the result it returned, and the event cannot block because the tool already ran; `updatedToolOutput` replaces the tool's result, and for redaction or transformation use cases the documented interception points are `PreToolUse` for outbound tool inputs and `PostToolUse` for inbound tool results; and Claude Code does not run a `PostToolUse` hook matching `Edit|Write` when a `Bash` command or a process outside Claude Code rewrites the same file. Anthropic, *Hooks reference* (Claude Code Docs, accessed 2026-09-10), [https://code.claude.com/docs/en/hooks](https://code.claude.com/docs/en/hooks)
 
 4. Agents can take unintended actions due to prompt injection, meaning instructions embedded in content they process, or due to model error; command parsing for permissions parses bash commands into an AST and matches the result against permission rules, with commands that cannot be parsed cleanly or that do not match an allow rule requiring explicit approval and a small set of constructs always requiring approval regardless of allow rules, and this is described as a permission gate rather than a sandbox which, apart from built-in safety checks, does not infer whether a command is dangerous from its target path or effects; a security boundary separates components with different trust levels, so sensitive resources can be placed outside the boundary containing the agent; least privilege restricts the agent to only the capabilities required for its specific task; and defense in depth for high-security environments layers multiple controls, with the listed options being container isolation, network restrictions, filesystem controls, and request validation at a proxy. Anthropic, *Securely deploying AI agents* (Claude Code Docs, accessed 2026-09-10), [https://code.claude.com/docs/en/agent-sdk/secure-deployment](https://code.claude.com/docs/en/agent-sdk/secure-deployment)
+
+5. When Claude requests a tool, the Agent SDK checks the call at six steps in order: hooks, deny rules, ask rules, permission mode, allow rules and the `canUseTool` callback; deny rules apply in every mode, including `bypassPermissions`; in `bypassPermissions` mode calls reaching the mode step are approved, so the callback is not invoked, and the TypeScript SDK emits a warning when a `canUseTool` callback is configured alongside that mode. Anthropic, *Configure permissions* (Claude Code Docs, accessed 2026-12-08), [https://code.claude.com/docs/en/agent-sdk/permissions](https://code.claude.com/docs/en/agent-sdk/permissions)

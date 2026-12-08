@@ -115,6 +115,77 @@ Wrong answers here are **competent engineering** aimed at the **wrong quantity**
 
 One habit transfers past the table. For any option offered, ask whether it changes how **much room exists**, how **often something is discarded**, or what may be **discarded**. Drift answers only to the third.
 
+## Worked Examples From the December 2026 Practice Set
+
+The 5 scenarios below are adapted from Matthew Purcell's *Claude Certified Developer – Foundations: Full Practice Question Set, December 2026 Updated Exam*, used under the Creative Commons Attribution-NonCommercial 4.0 licence (CC BY-NC 4.0). The organisations are fictional and come from that set; the wording has been shortened, and the reasoning ties each answer back to this chapter. These are practice items written by a third party, not questions from the exam. Read the scenario and choose before reading the answer.
+
+### Practice 1.10: A Rule That Held for Two Hours
+
+A long-running refactoring agent at Ironbark Mining is told in its first prompt never to modify files under `/legacy`. Two hours in, shortly after a `compact_boundary` message appears in the stream, it edits a file under `/legacy`. Nothing else changed. What is the likely cause and fix?
+
+- **A.** The Edit tool has no path restriction; describe the rule in the tool's description.
+- **B.** Attention degraded with length; restate the rule in a periodic user message.
+- **C.** Compaction summarised away the early instruction; put standing rules in the project-root `CLAUDE.md`, which is reloaded after compaction.
+- **D.** The window overflowed and dropped the oldest message; raise the compaction threshold.
+
+**Answer: C.** Compaction replaces older messages with a summary, so an instruction given only in the first prompt may not survive. This is "a constraint that lives only in the history is a constraint compaction may delete". Standing rules belong in the project-root `CLAUDE.md`; a rule that must never break also gets a deny rule or a hook (chapter 21).
+
+**The others.** A puts guidance somewhere else and does not explain the two good hours. B repeats a symptom fix a later compaction can summarise away again. D misdescribes the event and only delays it.
+
+### Practice 1.12: Two Thousand Tokens of JSON for Three Fields
+
+A procurement agent at Lumenfield Energy makes about 60 tool calls a session. Each supplier lookup returns about 2,000 tokens of raw JSON, of which the agent uses three fields. Late in a session it repeats lookups it already made, and input cost per turn has grown eightfold. Which **two** changes most directly help?
+
+- **A.** Raise `max_tokens` on every request.
+- **B.** Shape the lookup tool's response to return only the needed fields.
+- **C.** Tell the agent to remember earlier lookups and avoid repeats.
+- **D.** Split each session in two, passing the first half's transcript into the second.
+- **E.** Clear older tool results past a threshold, after key findings are saved to a notes file.
+
+**Answer: B and E.** The context is dominated by tool output nobody needs. Returning less per call stops the growth **at its source**, and clearing spent results, with the important state kept outside the context, removes what has already accumulated. These are the two levers this chapter opens with: don't add it, and delete what is spent.
+
+**The others.** A controls output length and adds nothing to the input problem. C asks the model to do what a bloated context is already preventing. D carries the same history across the split.
+
+### Practice 6.2: Three Compactions Later
+
+An engineer at Tarn Valley Water has spent a long Claude Code session building a data-import feature, and the session has compacted three times. Claude has begun re-reading files and has twice proposed an approach rejected an hour ago. The import is finished; the next task is an unrelated reporting screen. What gives the next task the best start?
+
+- **A.** Continue the session and delegate each part of the screen to a subagent.
+- **B.** Start a new session with a short note of the conventions and decisions that carry over.
+- **C.** Run `/compact` again with instructions to keep the rejected approaches and files read.
+- **D.** Continue the session and paste the rejected approaches into each new prompt.
+
+**Answer: B.** Repeated compaction loses detail, which shows up as re-reading and returning to rejected ideas. When the task is finished and the next is unrelated, old history only competes for attention. This is the "start fresh" option in this chapter.
+
+**The others.** A gives subagents clean context but leaves the degraded session directing them. C keeps a much-summarised history of finished work in front of unrelated work. D adds reminders on top of a context that is already degraded.
+
+### Practice 6.3: Two Hundred Turns of Dialogue
+
+A tenancy-advice assistant at Riverstone Realty holds conversations of 200 turns or more with one client, almost all plain dialogue with very few tool calls. Sessions approach the window, and decisions the client made early must stay available. A teammate proposes context editing to clear old tool results, since it worked for the research agent. Which technique fits?
+
+- **A.** Truncate the oldest messages when the window is nearly full.
+- **B.** Compaction, with instructions to preserve the client's decisions and open questions in the summary.
+- **C.** Subagent isolation, each question delegated to a subagent.
+- **D.** Context editing that clears old tool results, configured as on the research agent.
+
+**Answer: B.** The technique has to match **what fills the window**. Clearing removes stale tool output, of which there is almost none here. Compaction condenses a long conversation, and you can tell it what the summary must keep (the documentation supports writing your own summarisation prompt).
+
+**The others.** A drops exactly the early decisions that must stay. C isolates work that needs the shared history to be answered at all. D has almost nothing to remove.
+
+### Practice 6.10: A Handbook and an Archive
+
+Inkwell Press runs two Q&A products. Product A answers from one 180-page style handbook of about 120,000 tokens, which changes twice a year and gets 3,000 questions a day. Product B answers from a 9-million-token contract archive with documents added hourly. Which **two** designs fit?
+
+- **A.** Product A: the whole handbook in context, behind a cache breakpoint.
+- **B.** Product A: an embedding index, top five chunks per question.
+- **C.** Product B: summarise every contract once and put all the summaries in context.
+- **D.** Product B: retrieve only the relevant passages for each question.
+- **E.** Product B: retrieve from an index rebuilt from the archive once a week.
+
+**Answer: A and D.** A corpus that **fits the window and rarely changes** is simplest and most reliable in full context, and caching makes the repeated prefix cheap (chapter 8). A corpus **far larger than the window, or constantly changing**, needs retrieval at request time.
+
+**The others.** B adds a retrieval stage, with its own failure modes, to a small stable corpus that caches well. C discards the wording questions depend on and still has to regenerate summaries hourly. E answers from an index up to a week behind an archive that changes hourly.
+
 ## What to Remember
 
 - The window is **one budget** drawn on by everything: **system prompt**, every message including **tool results, images, documents, tool definitions**, and the turn's own **output and thinking**. **Cached prefixes still occupy** it; caching changes **price, not space**.

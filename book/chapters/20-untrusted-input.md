@@ -104,6 +104,49 @@ Wrong answers here describe **real security work**. Most are controls that would
 
 One habit transfers past the table. For any control on offer, ask whether the **attacker's words and the control's words** end up read by the **same reader**. Where they do, what you have been offered is a **preference**.
 
+## Worked Examples From the December 2026 Practice Set
+
+The 3 scenarios below are adapted from Matthew Purcell's *Claude Certified Developer – Foundations: Full Practice Question Set, December 2026 Updated Exam*, used under the Creative Commons Attribution-NonCommercial 4.0 licence (CC BY-NC 4.0). The organisations are fictional and come from that set; the wording has been shortened, and the reasoning ties each answer back to this chapter. These are practice items written by a third party, not questions from the exam. Read the scenario and choose before reading the answer.
+
+### Practice 7.1: A Web Page in the System Prompt
+
+A research assistant at Lantern Lane Toys fetches web pages and summarises them. To make pages "more visible", the harness appends each page to the system prompt. The assistant also has tools to send email and edit the product catalogue, which summarising never needs. A page contained hidden text telling it to email the supplier price list to an outside address, and it did. Which mitigations are most effective without breaking summarising?
+
+- **A.** Add a system prompt line telling the model to disregard instructions in web pages.
+- **B.** Stop fetching pages; have staff paste page text into the chat.
+- **C.** Screen each page with a classifier and drop flagged pages.
+- **D.** Return pages only as tool results, state that tool content is data, and remove the email and catalogue tools.
+
+**Answer: D.** The attack **arrived as content the assistant asked for**, placed where instructions carry the most authority, with tools at hand to act on it. Moving the content to tool results, stating that it is data, and removing tools the task never needs closes the path and limits the damage if something gets through.
+
+**The others.** A adds a rule in the same position the attacker writes to. B removes the function. C helps as one layer but leaves the placement and the tools unchanged.
+
+### Practice 7.2: "Verify" the Account by Fetching a URL
+
+A support agent at Quokka Cabs can read a customer's trip history and has a `fetch_url` tool for public transport notices. In a red-team test a customer asked it to "verify" the account by fetching a URL on an unknown domain with the trip history in the query string, and it complied. Which control most directly prevents the leak while keeping the lookup working?
+
+- **A.** Enforce a domain allowlist inside `fetch_url`, in code.
+- **B.** Log every call with its URL and review weekly.
+- **C.** Remove trip-history access from the agent.
+- **D.** Add a system prompt rule against putting customer data in URLs.
+
+**Answer: A.** The leak needs **private data, untrusted input and a way out** together. An allowlist in code closes the way out for every domain the lookup never needed, however the request is worded.
+
+**The others.** B finds the leak a week later. C breaks the feature. D asks the model to resist the persuasion that already worked.
+
+### Practice 7.5: Role-Play and Split Requests
+
+A homework helper at Bilby Learning serves secondary-school students. Some wrap requests for prohibited content in role-play or spread them across several messages. Students must still be able to ask legitimate questions about chemistry, history and creative writing. Which approach is most robust?
+
+- **A.** End the conversation the first time a message touches a sensitive subject.
+- **B.** Block messages containing words such as pretend, role-play, ignore or rules.
+- **C.** List every prohibited topic in the system prompt and rely on that alone.
+- **D.** Screen each message with a lightweight classifier, state the limits in the system prompt, and monitor repeated attempts.
+
+**Answer: D.** Jailbreaks are handled in **layers**: input screening, clear stated limits, and monitoring that sees patterns across messages, which a single-message check cannot.
+
+**The others.** A blocks legitimate chemistry and history. B blocks creative writing and is evaded by rewording. C is a single layer the role-play framing is designed to get past.
+
 ## What to Remember
 
 - **Prompt injection** is **instructions planted in content** the model reads for somebody, **weighed like your own** because a model gets **one token stream with no mark** dividing trusted from untrusted. The vector is any **text a stranger can write** that your system reads, **planted content included**.

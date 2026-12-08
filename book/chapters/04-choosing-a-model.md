@@ -71,6 +71,36 @@ Wrong answers here describe things a careful developer really does: benchmarking
 
 One habit transfers past the table. For every option, say which of the **three numbers it moves** and which two it leaves unstated.
 
+## Worked Examples From the December 2026 Practice Set
+
+The 2 scenarios below are adapted from Matthew Purcell's *Claude Certified Developer – Foundations: Full Practice Question Set, December 2026 Updated Exam*, used under the Creative Commons Attribution-NonCommercial 4.0 licence (CC BY-NC 4.0). The organisations are fictional and come from that set; the wording has been shortened, and the reasoning ties each answer back to this chapter. These are practice items written by a third party, not questions from the exam. Read the scenario and choose before reading the answer.
+
+### Practice 5.4: Three Tiers Against a Latency Budget
+
+An intent router at Kingfisher Travel handles 2 million requests a day and must return one of 12 intents within 600 ms. The requirement is 95% accuracy on the golden set. Measured: Haiku tier 96.1% at 280 ms; Sonnet tier 97.0% at 520 ms and about three times the cost; Opus tier 97.2% at 1,400 ms. Which selection does the data justify?
+
+- **A.** Haiku: it meets the accuracy bar and the latency budget at the lowest cost.
+- **B.** Sonnet: it fits the budget and the extra 0.9 points are worth three times the cost.
+- **C.** Sonnet for every request, Haiku as a fallback when Sonnet is rate limited.
+- **D.** Opus at low effort, which brings its latency within budget.
+
+**Answer: A.** Start from the **binding constraints**, then take the cheapest option that clears the stated quality bar. Accuracy above a bar the product owner has called sufficient does not justify a cost multiplier. This is the chapter's "three numbers" method, with the three numbers actually given.
+
+**The others.** B pays three times for accuracy nobody asked for. C makes the dearer tier the default when the cheaper one meets every requirement. D assumes an unmeasured configuration will fit the budget, at the highest price.
+
+### Practice 5.5: The Overall Score Went Up
+
+A claims assistant at Silverleaf Insurance must move to a new model before the current one retires. On the 600-case regression suite the pass rate rises from 91% to 93%. Storm-damage claims fall from 96% to 84%; every other type improves. A teammate wants to switch all traffic this week. What is sound?
+
+- **A.** Stay on the current model until a later one improves every segment.
+- **B.** Re-run the suite several times and switch if the overall rate stays up.
+- **C.** Switch this week and add storm-damage claims to weekly manual review.
+- **D.** Hold the switch for storm-damage claims, adjust the prompt for them, re-run, then roll out in stages.
+
+**Answer: D.** A model change is a **behaviour change**, and an aggregate can hide a regression in one segment. Read the results per segment, fix where the new model needs different instructions, and limit exposure with a staged rollout while the fix is confirmed. Chapter 19's "an average is only a fact about the population it averaged" applies directly.
+
+**The others.** A postpones a migration the retirement date makes unavoidable. B repeats a measurement whose overall figure hides the regressed segment. C ships a known regression and relies on a slow manual check.
+
 ## What to Remember
 
 - The **unstated triple** is the **quality bar**, the **latency ceiling** and the **cost per unit** of work. **No model is defensible** until all three exist, so obtain them before shortlisting.

@@ -122,6 +122,23 @@ Match on what the scenario is doing rather than on the **components it names**.
 
 One **habit carries** past the table. For every option, ask what you could **read back six weeks from now**, and where you would read it. An option that only asks people to be careful leaves you **nothing to read**.
 
+## Worked Examples From the December 2026 Practice Set
+
+The scenario below is adapted from Matthew Purcell's *Claude Certified Developer – Foundations: Full Practice Question Set, December 2026 Updated Exam*, used under the Creative Commons Attribution-NonCommercial 4.0 licence (CC BY-NC 4.0). The organisations are fictional and come from that set; the wording has been shortened, and the reasoning ties each answer back to this chapter. These are practice items written by a third party, not questions from the exam. Read the scenario and choose before reading the answer.
+
+### Practice 2.11: Two Changes in One Release
+
+A triage service at Stonebridge Clinics reads its prompt from a shared configuration value engineers edit in place, and its model ID from a constant in code. One release changed both. Accuracy on the regression set fell from 94% to 88%, staging and production now disagree, and nobody can say which change is responsible or what the previous prompt was. Which practice addresses this?
+
+- **A.** Require two approvals before editing the shared prompt, and record each edit in a change log.
+- **B.** Run the regression suite several times after each release and report the best score.
+- **C.** Version prompts as immutable artefacts, pin the model ID per environment, and promote one change at a time.
+- **D.** Roll back the model ID and freeze it.
+
+**Answer: C.** Prompts and model IDs are configuration that **changes behaviour**. Versioned, pinned per environment and changed one at a time, a regression becomes attributable and reversible; that is the "unpinned version is an untracked change" argument of this chapter.
+
+**The others.** A adds review but still overwrites the previous prompt and still ships two changes together. B hides regressions by reporting the best run. D guesses at the cause, and models are eventually retired.
+
 ## What to Remember
 
 - The **unattributable window** is the span between the **last reproducible state** and the current one, holding every **change nobody recorded**. **Configuration management keeps it empty**, and it pays only when **something regresses**.

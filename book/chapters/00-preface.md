@@ -8,7 +8,7 @@ That belongs at the front rather than in a note at the back, because it changes 
 
 What software turns out to be good at is the job this book needed done: reading a large body of documentation closely, holding all of it at once, and noticing where two pages say different things. There are places in here where they do. Where that happened, this book says so and names which page it followed, rather than picking the tidier one and moving on.
 
-What software is bad at is knowing the edge of what it knows. That is what the references are for, and it is why one instruction outranked every other rule this book was written under: **no invented specifics**. No company, no customer, no incident, no benchmark, no measurement that is not in a source you can go and read. Where a scenario appears it is openly hypothetical, and where a figure appears it came from somewhere named.
+What software is bad at is knowing the edge of what it knows. That is what the references are for, and it is why one instruction outranked every other rule this book was written under: **no invented specifics**. No company, no customer, no incident, no benchmark, no measurement that is not in a source you can go and read. Where a scenario appears it is openly hypothetical, and where a figure appears it came from somewhere named. One exception is marked wherever it occurs. The December 2026 revision added a **Worked Examples** section to most chapters, 70 scenarios adapted from Matthew Purcell's December 2026 practice set under its CC BY-NC 4.0 licence. Those scenarios name organisations, and every one of them is fictional and comes from that set. Each answer is reasoned from the chapter around it, and every technical claim in that reasoning rests on the same cited documentation as the rest of the book.
 
 ## Who This Is For
 
@@ -20,7 +20,7 @@ The exam changed on **7 December 2026**. It is now **70 items in 120 minutes**, 
 
 One rule governed the writing. Every paragraph had to **earn its place against something the exam tests**. Not against being interesting, not against being complete, not against sounding thorough. A passage that would not help you answer something you would otherwise miss is not in here.
 
-There is good writing on building with these models and almost none of it is arranged around what you will be asked. This is not a survey. It is roughly **95,000 words**, endnotes included, aimed at 24 named skills, which is a weekend to read and an evening to skim again. The length is a decision, not an accident: **a book you finish beats a book you admire**, and the ground is wide enough that a complete treatment would never be read by the person who most needs it.
+There is good writing on building with these models and almost none of it is arranged around what you will be asked. This is not a survey. It is roughly **115,000 words**, endnotes included, aimed at 24 named skills, which is a weekend to read and an evening to skim again. The length is a decision, not an accident: **a book you finish beats a book you admire**, and the ground is wide enough that a complete treatment would never be read by the person who most needs it.
 
 ## What the Exam Is Actually Like
 

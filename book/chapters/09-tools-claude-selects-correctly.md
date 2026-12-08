@@ -118,6 +118,50 @@ Match on the **mechanism a scenario names**, never on the domain it is dressed i
 
 One habit generalises past the table. Ask where the **information an option changes** is actually read: in the description at **selection time**, in the schema at **generation time**, in your code at **dispatch time**, or in the result on the **turn after**. Wrong answers here are overwhelmingly **repairs applied** at the wrong one of those four points.
 
+## Worked Examples From the December 2026 Practice Set
+
+The 3 scenarios below are adapted from Matthew Purcell's *Claude Certified Developer – Foundations: Full Practice Question Set, December 2026 Updated Exam*, used under the Creative Commons Attribution-NonCommercial 4.0 licence (CC BY-NC 4.0). The organisations are fictional and come from that set; the wording has been shortened, and the reasoning ties each answer back to this chapter. These are practice items written by a third party, not questions from the exam. Read the scenario and choose before reading the answer.
+
+### Practice 8.1: A Description Is Not a Control
+
+A claims agent at Rosella Mutual has an `issue_refund` tool that pays out immediately. Policy says refunds above $200 need a supervisor's approval and smaller ones should go through without delay. The tool description says "Check with a supervisor before large refunds". Last month three refunds above $1,000 were paid with no approval. Which design enforces the policy?
+
+- **A.** Require a supervisor's approval for every refund, whatever the amount.
+- **B.** Remove the tool, and have the agent draft refund requests for staff to enter by hand.
+- **C.** Have the tool handler hold refunds above $200 as pending until a supervisor approves, and return that status to the agent.
+- **D.** Rewrite the description with the exact threshold and three examples of refunds that need approval.
+
+**Answer: C.** A description is **input the model reads**, which is the point of this chapter's title; it cannot enforce anything. A threshold on an irreversible action belongs in the handler, which runs as code every time, and the returned "pending" status lets the agent tell the customer what happens next (chapter 21 makes the same argument from the guardrail side).
+
+**The others.** A enforces approval but delays the small refunds policy says to pay at once. B removes automation that works for most cases. D improves the odds and still leaves the threshold to the model.
+
+### Practice 8.2: "Failed" Is Not an Error Message
+
+A scheduling agent at Kookaburra Clinics calls `book_appointment` with a date of "next Tuesday". The tool raises a `ValueError`; the harness returns a `tool_result` containing the single word "failed", and the agent tells the patient the booking system is down. Which change gives the agent the best chance to recover?
+
+- **A.** Return a `tool_result` with `is_error` set to true and a message stating the expected date format.
+- **B.** Retry the same call inside the harness several times before returning anything.
+- **C.** Return a `tool_result` without an error flag, containing "Invalid date".
+- **D.** Return the full Python traceback as the content of the `tool_result`.
+
+**Answer: A.** The error result is the model's **only view** of what went wrong. Flagged as an error and saying what valid input looks like, it lets the model convert "next Tuesday" into a date and call again. This is the argument of "An Error the Model Can Act On Beats Any Kind of Silence" in this chapter.
+
+**The others.** B repeats an input that will fail the same way every time. C hides that the call failed and still says nothing about the format. D buries the useful line in stack frames and exposes internals.
+
+### Practice 8.7: 140 Tools and Two Called `search_listings`
+
+An agent at Banksia Realty is connected to five MCP servers exposing 140 tools, which add about 48,000 tokens to every request. Traces show it picking the wrong tool among near-duplicates, such as two `search_listings` tools from different servers. A typical task uses three to five tools. Which **two** changes address both the cost and the wrong selections?
+
+- **A.** Force the intended tool with `tool_choice` at every step, chosen by a routing table in the application.
+- **B.** Enable tool search and defer the rarely used tools, leaving the few most-used tools loaded.
+- **C.** Remove or merge overlapping tools, and prefix the remaining names with their service.
+- **D.** Describe all 140 tools again in the system prompt, grouped by service.
+- **E.** Raise the effort level on every request.
+
+**Answer: B and C.** Tool search loads definitions on demand, so the request carries a handful of tools instead of 140; the documentation notes that selection accuracy degrades once a model faces more than 30 to 50 tools. Removing duplicates and **namespacing** what remains fixes the ambiguity the traces show. Both are covered in this chapter.
+
+**The others.** A takes the selection away from the model and turns the agent into a hard-coded workflow. D adds tokens on top of the definitions already sent. E spends more reasoning on a choice that is ambiguous by construction.
+
 ## What to Remember
 
 - A **tool call** is a **proposal from a non-deterministic caller**, not trusted input. **Claude emits `tool_use`, your code executes**, and the outcome returns as a **`tool_result` echoing the `tool_use_id`** in the **immediately following user turn**, one per call, results first.

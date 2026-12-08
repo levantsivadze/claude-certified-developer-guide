@@ -119,6 +119,75 @@ Wrong answers here describe **real engineering**, and somebody has shipped every
 
 One habit transfers past the table. For any option offered as a **reliability fix**, ask what it would take for the output to be **wrong and still pass** it. If **nothing outside the model** was consulted, it answers the **shape question**.
 
+## Worked Examples From the December 2026 Practice Set
+
+The 5 scenarios below are adapted from Matthew Purcell's *Claude Certified Developer – Foundations: Full Practice Question Set, December 2026 Updated Exam*, used under the Creative Commons Attribution-NonCommercial 4.0 licence (CC BY-NC 4.0). The organisations are fictional and come from that set; the wording has been shortened, and the reasoning ties each answer back to this chapter. These are practice items written by a third party, not questions from the exam. Read the scenario and choose before reading the answer.
+
+### Practice 2.8: A Required Field for a Date That Does Not Exist
+
+An extraction service at Thistle HR uses structured outputs with `termination_date` as a required string. About 30% of contracts are open-ended and have no termination date, and for those the service returns plausible dates that appear nowhere in the document. Which schema decision addresses the cause?
+
+- **A.** Remove the schema, ask for free text, and extract the date by regular expression.
+- **B.** Add a field description telling the model to copy the date exactly as written.
+- **C.** Allow `termination_date` to be null, and tell the model to return null when no date is stated.
+- **D.** Add a required confidence field and filter low-confidence dates downstream.
+
+**Answer: C.** A required, non-nullable field **guarantees a value is produced** even when the source has none. Constrained generation fills the slot. Giving the model a legitimate way to say "absent" removes the pressure to invent one, which is why this chapter keeps an optional field genuinely absent as a category of its own.
+
+**The others.** A throws away reliable parsing to fix one field's definition. B still forces a string for contracts with nothing to copy. D adds a self-reported number, itself generated text, and still forces a date to exist.
+
+### Practice 6.1: JSON Requested in the Prompt
+
+A legacy integration at Mallee Couriers asks for JSON in the prompt rather than using structured outputs, and cannot change that this quarter. About 3% of responses wrap the JSON in a code fence or put a sentence before it, and `json.loads` fails. A further 0.5% parse but lack a required field, which crashes the dispatch system. Which handling best protects it?
+
+- **A.** Add "Return ONLY valid JSON" in capitals and parse directly.
+- **B.** Catch parse errors and missing fields, and fill the record with defaults.
+- **C.** Extract the JSON object from the text, validate it against the schema, and retry once before using a fallback.
+- **D.** Remove the first and last lines of every response before parsing, and log failures.
+
+**Answer: C.** Without constrained decoding, valid JSON is **likely but not guaranteed**. The application has to extract, validate and give each failure a destination: a bounded retry that tells the model what was wrong, then a fallback path. This is "validation on receipt needs a destination for the failure".
+
+**The others.** A lowers the failure rate and leaves the system exposed to the rest. B turns a visible failure into a plausible-looking wrong record. D handles one wrapping pattern, corrupts responses that were clean, and ignores missing fields.
+
+### Practice 6.7: Structured Output That Still Fails to Parse
+
+An order parser at Verdigris Art Supply requests JSON with `output_config.format` and passes the text straight to `json.loads`. About 1% of requests raise a parse error. The logs show HTTP 200, with `stop_reason` `max_tokens` in most of them and `refusal` in the rest. What protects the downstream code?
+
+- **A.** Add `strict: true` to the schema in `output_config.format`.
+- **B.** Check `stop_reason` before parsing, with separate handling for `max_tokens` and refusal.
+- **C.** Wrap `json.loads` in a try/except that returns an empty order on failure.
+- **D.** Instruct that every response must be a complete, valid JSON object.
+
+**Answer: B.** Structured outputs guarantee schema-valid JSON only for responses that **complete normally**. A response cut off by the output cap or ended by a refusal can break the schema, which makes these two of the "three documented escapes". Read `stop_reason` first.
+
+**The others.** A misplaces a tool-definition setting and cannot complete a truncated or refused response. C turns a failed parse into a silently empty order. D asks for something the output cap and a refusal both override.
+
+### Practice 6.8: A Quantity of Minus Three
+
+A purchasing agent at Dunmore Dairy returns orders through structured outputs, with quantity as an integer and `delivery_date` as a string. Every response parses, yet the warehouse has received a quantity of -3 and a delivery date in 2019. A developer plans to add `minimum: 1` to the schema and close the ticket. What protects the downstream system?
+
+- **A.** Tell the model in the system prompt that quantities are positive and dates are in the future.
+- **B.** Validate ranges and dates in application code after parsing, and reject or retry failures.
+- **C.** Declare `delivery_date` with `format: date` and treat any parsing response as valid.
+- **D.** Add `minimum: 1` and rely on it.
+
+**Answer: B.** A schema guarantees **structure and types, not sense**. Range keywords such as `minimum` are not enforced by constrained decoding (the SDKs strip them and validate on your side), so business rules belong in code before the data moves on.
+
+**The others.** A improves the odds and leaves the warehouse unprotected. C constrains the date's shape, not whether it is in the future, and leaves quantity unchecked. D relies on a keyword that is not part of constrained decoding.
+
+### Practice 6.9: Citations and a Schema in One Request
+
+A compliance assistant at Oakhurst Advisory must answer from three supplied policy PDFs, show the exact passage behind each statement, and say so when the PDFs do not contain the answer. The first attempt enables citations on the documents and also sets `output_config.format` to a JSON schema. The API returns 400. Which design meets the requirements?
+
+- **A.** JSON format without citations, with a schema field for the supporting quotation.
+- **B.** Both features, with citations on only one of the three documents.
+- **C.** Citations on every document, no JSON format, and an instruction to say when the answer is absent.
+- **D.** Both features, retried with exponential backoff.
+
+**Answer: C.** Citations tie each claim to an exact passage in the supplied documents, which is what makes grounding checkable. They **cannot be combined with structured outputs**, and the "not found" path has to be stated explicitly. See the grounding section of this chapter.
+
+**The others.** A returns quotations the model typed, unverified against the source. B breaks the all-or-none rule and keeps the incompatible format. D retries a request that is invalid by design.
+
 ## What to Remember
 
 - Every check answers the **shape question**, meaning **fields, types and permitted values**, or the **truth question**, meaning whether **content matches the world**. **Schema validation**, **constrained generation** and **defensive parsing** answer only the first.

@@ -48,6 +48,12 @@ A **leaked value cannot be made secret** again. No operation unknows it. That le
 
 Expiry is the version of life that runs without anybody remembering. It is chosen when the key is created; once it passes, **requests fail** and the **key cannot be reactivated**. It bounds a **leaked credential's usable life** while substituting for storage and rotation in nothing.<sup>[2]</sup> **Federation removes** the durable value instead. A workload trades a trusted provider's identity token for a **short-lived access token**, so **nothing static is minted, distributed or rotated**, and the chain is then worth what that provider's configuration is worth.<sup>[2]</sup>
 
+## A Key Shipped in a Client Is a Key Published
+
+Everything above assumes the value lives somewhere you control. A key **compiled into an app** or **embedded in a web page** does not: anyone holding a copy of the client can read it, and revoking it **breaks every installed copy** until a new release ships. Anthropic's guidance is to call the API **from your own back end**, not from code that runs on users' devices; the front end calls the back end, which **authenticates the user** and holds the credential.<sup>[9]</sup> The back end is also where usage becomes **attributable to a user**, and where one **workspace-scoped key per environment** can be rotated without touching a client.
+
+Apple platforms have one documented alternative. **App Attest** lets a genuine, unmodified build of a registered iOS or macOS app call the API **without shipping a key or running a proxy**: each installation proves its integrity, and Anthropic issues **workspace-scoped tokens** that **expire after one hour**, can only send messages and count tokens, and **carry no end-user identity**.<sup>[10]</sup> That last clause matters. App Attest proves the app is yours, not who is using it, so per-user limits still need your own accounts.
+
 ## An Asserted Identity Is a Claim Until Something Verifies the Signature
 
 Sessions in a self-hosted environment carry a **signed token** that services you operate can check. A valid token proves that Anthropic issued it for a **specific session in a specific environment**, and how that session was created. It **proves no more**. The **token does not establish** which process presented it, because it sits in an **environment variable** that any code the session runs can read.<sup>[6]</sup>
@@ -82,6 +88,23 @@ Wrong answers on this skill **describe real practices**. Each **improves somethi
 
 One habit transfers past the table. For any option you are offered, **name which measurement it moves** and which one it leaves where it was. The **strongest answer** here is nearly always the one whose description **needs all three**.
 
+## Worked Examples From the December 2026 Practice Set
+
+The scenario below is adapted from Matthew Purcell's *Claude Certified Developer – Foundations: Full Practice Question Set, December 2026 Updated Exam*, used under the Creative Commons Attribution-NonCommercial 4.0 licence (CC BY-NC 4.0). The organisations are fictional and come from that set; the wording has been shortened, and the reasoning ties each answer back to this chapter. These are practice items written by a third party, not questions from the exam. Read the scenario and choose before reading the answer.
+
+### Practice 7.6: A Production Key Compiled Into an App
+
+The Android and iOS apps at Thornbury Hire call the Messages API directly with a production key compiled into each app. The same key is used in development and staging. Last month 40 million tokens could not be attributed to users, and revoking the key would take the app offline until a new release ships. Which design should replace this?
+
+- **A.** Obfuscate the key, pin the TLS certificate, and rotate the key each monthly release.
+- **B.** Route app requests through your own back end, which authenticates users and holds a workspace-scoped key per environment.
+- **C.** Have the back end create a separate API key per installation and send it to the device.
+- **D.** Give development and staging their own keys, and set a spend limit on the production key in the app.
+
+**Answer: B.** A key shipped in a client is **a key published**. A back end authenticates each user and keeps the key on the server, scoped to one workspace per environment, so it can be rotated without a release. See this chapter's section on keys in client applications, which also covers App Attest for Apple platforms.
+
+**The others.** A slows extraction down without preventing it. C hands every installation an API key. D separates environments but leaves the production key in every copy of the app.
+
 ## What to Remember
 
 - A **credential is a copy set**: the **places its value came to rest**, plus the **access each of those places carries**. Three measurements decide the damage: **count** of copies, **reach** of one copy, and **life** before it stops working.
@@ -111,3 +134,7 @@ One habit transfers past the table. For any option you are offered, **name which
 7. Vault credentials of the environment-variable category are keyed by the environment variable name and stored in the sandbox as an opaque placeholder; when the agent initiates an outbound request the placeholder is substituted with the real secret at egress, and the agent never sees the secret value. Anthropic, *Authenticate with vaults* (Claude Platform Docs, accessed 2026-09-10), [https://platform.claude.com/docs/en/managed-agents/vaults](https://platform.claude.com/docs/en/managed-agents/vaults)
 
 8. `CLAUDE_CODE_SUBPROCESS_ENV_SCRUB` strips Anthropic and cloud provider credentials from subprocess environments including the Bash tool, hooks and MCP stdio servers, so the parent Claude process keeps those credentials for its API calls while child processes cannot read them, reducing exposure to prompt injection attempting to exfiltrate secrets through shell expansion. Anthropic, *Environment variables* (Claude Code Docs, accessed 2026-09-10), [https://code.claude.com/docs/en/env-vars](https://code.claude.com/docs/en/env-vars)
+
+9. Call the Claude API from your own back end, not from code that runs in users' browsers, because anyone who uses a webpage can read a credential in that page's code; typically the web front end calls the back end, which holds the credential. Anthropic, *Authentication* (Claude Platform Docs, accessed 2026-12-08), [https://platform.claude.com/docs/en/manage-claude/authentication](https://platform.claude.com/docs/en/manage-claude/authentication)
+
+10. App Attest lets genuine installations of an iOS or macOS app call the Claude API without shipping an API key or running a proxy; each installation proves through Apple's App Attest service that it is a genuine, unmodified build of the registered app, and the tokens issued are scoped to the workspace, expire after one hour, can only send messages and count tokens, and carry no end-user identity. Anthropic, *App Attest* (Claude Platform Docs, accessed 2026-12-08), [https://platform.claude.com/docs/en/manage-claude/app-attest](https://platform.claude.com/docs/en/manage-claude/app-attest)

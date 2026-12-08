@@ -98,6 +98,63 @@ Wrong answers on cost are rarely reckless. They are a **real economy applied to 
 
 One habit carries past the table. For any option, ask whether it changes how **many tokens move**, what **rate they are charged** at, or **only where the bill becomes visible**. Reporting shrinks nothing by itself, and deletion is one route among several to a smaller number.
 
+## Worked Examples From the December 2026 Practice Set
+
+The 4 scenarios below are adapted from Matthew Purcell's *Claude Certified Developer – Foundations: Full Practice Question Set, December 2026 Updated Exam*, used under the Creative Commons Attribution-NonCommercial 4.0 licence (CC BY-NC 4.0). The organisations are fictional and come from that set; the wording has been shortened, and the reasoning ties each answer back to this chapter. These are practice items written by a third party, not questions from the exam. Read the scenario and choose before reading the answer.
+
+### Practice 5.2: Cache Writes on Every Turn
+
+An inspection agent at Glenrock Power has a 25,000-token system prompt and a growing conversation, with one breakpoint at the end of the system prompt and one on the last block of each request. Each turn ends with a tool call that takes six to nine minutes to return. Usage shows `cache_creation_input_tokens` covering the whole prompt every turn and almost no cache reads. What produces reads?
+
+- **A.** Add two more breakpoints spaced through the history.
+- **B.** Move the system-prompt breakpoint to the end of the tool definitions.
+- **C.** Remove the last-block breakpoint and cache only the system prompt.
+- **D.** Set a one-hour lifetime on the breakpoints.
+
+**Answer: D.** The default lifetime is **five minutes**, refreshed each time the entry is read. Turns arriving six to nine minutes apart always find it expired, so every turn pays for a write. The one-hour write costs more but lets the following turns read, which is the "hour-long write" case in this chapter.
+
+**The others.** A adds entries that also expire before the next turn. B caches a shorter prefix on the same five-minute schedule. C stops writing the history but the system-prompt entry still expires between turns.
+
+### Practice 5.6: A Thousand Requests an Hour on One Prefix
+
+A policy assistant at Mulberry Health sends a 20,000-token static prefix on every request, followed by a short question. Requests arrive steadily at about 1,000 an hour, never more than a few seconds apart. For this model a five-minute cache write costs 1.25 times base input and a read 0.1 times. You add one breakpoint at the end of the prefix. Roughly how does the hourly cost of the prefix tokens change?
+
+- **A.** Falls by about 90%.
+- **B.** Falls by about 75%.
+- **C.** Rises by about 25%.
+- **D.** Falls by about 50%.
+
+**Answer: A.** One request writes the prefix at 1.25x and the other 999 read it at 0.1x, because steady traffic keeps refreshing the five-minute lifetime. The average is close to 0.1x of the uncached cost. Read multipliers differ between models, which is why the scenario states them; check the current pricing page for the model you use.
+
+**The others.** B has no basis in the stated prices. C would hold only if every request wrote and none read. D is the batch discount, not the effect of cache reads.
+
+### Practice 5.7: Uncached History Dominates
+
+A troubleshooting agent at Hartwell Hire has conversations of 60 turns or more. One breakpoint sits at the end of the 4,000-token system prompt. On turn 50 usage shows `cache_read_input_tokens` of 4,000 and `input_tokens` of 85,000, and uncached input is the dominant cost. What addresses it?
+
+- **A.** Move the single breakpoint to the first user message.
+- **B.** Extend the system-prompt breakpoint from five minutes to one hour.
+- **C.** Add a breakpoint on the last block of each request.
+- **D.** Halve the system prompt.
+
+**Answer: C.** In a long conversation the **history is the large, growing prefix**. A breakpoint that moves to the end of each request lets every turn read the previous turn's prefix from cache. Automatic caching places that rolling breakpoint for you on the last cacheable block.
+
+**The others.** A caches one more message and leaves the history uncached. B protects an entry already being read, 4,000 of 89,000 tokens. D trims 2,000 tokens while 85,000 stay uncached.
+
+### Practice 5.8: Where the Money Actually Goes
+
+A field-extraction endpoint at Foxglove Pharmacy pulls six fields from short prescriptions. Per request: 1,200 input tokens and 2,800 output tokens, most of it thinking, with output priced at five times input. It runs at high effort and returns a prose explanation with each extraction. A person waits for each result. Which **two** changes address the dominant cost?
+
+- **A.** Cache the 1,200-token prompt.
+- **B.** Lower the effort level for this simple, well-specified task.
+- **C.** Submit through the Message Batches API for the 50% discount.
+- **D.** Return only the six fields as structured output, with no prose.
+- **E.** Lower `max_tokens` to 500.
+
+**Answer: B and D.** Weighted by price, output is about 92% of the cost, so the levers that matter **reduce generated tokens**: less thinking on an easy task, and nothing beyond the needed fields. Find the largest term before choosing a lever.
+
+**The others.** A targets input, under 8% here. C is asynchronous and a person is waiting. E caps output without making the model write less, so responses get cut off.
+
 ## What to Remember
 
 - **Carried cost** is what a request pays **again** for material **sent on an earlier one**. Because every turn **resends the whole history**, a long task's cost grows with roughly the **square of its turn count** while the **questions stay the same size**.

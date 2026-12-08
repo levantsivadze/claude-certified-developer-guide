@@ -113,6 +113,8 @@ A **subagent** that is **not a fork** begins with **no parent conversation**. Th
 
 **Constraints inherit unevenly**, and that is where a design gets caught. **Skills do not carry** over to a delegated task, so a worker depending on a specific instruction set needs it registered against that worker. **Permission scope does carry** over and is not reset at the boundary. **Project-level context files load**, while the parent's own conversation, its invoked skills and its already-read files do not.<sup>[8]</sup> A **standing preference** you stated once in the main conversation has to be **restated in the delegation prompt** to reach the agent doing the work.
 
+Two more facts govern the handoff in the Agent SDK. The **description decides delegation**: Claude chooses a subagent from the task and each subagent's `description`, so a description such as "Helps with SQL" is rarely matched.<sup>[13]</sup> And a finished subagent **can be resumed** rather than replaced. The Agent tool's result carries an **`agentId`**; a later query passes `resume` with the **session ID** and names that agent, and the subagent continues with its **full history**, including the files it already read.<sup>[13]</sup> A second invocation of the same subagent type is a new, empty context, which is why a follow-up question sent to it starts by reading everything again.
+
 Which is why handoffs get **recorded rather than narrated**. The stage that **observes a detail** is the stage that **writes it down**, because no later stage can recover a **line range nobody kept**. A coordinator that collects three workers' findings and asks a synthesis stage to **attribute claims to files** is asking for facts that stage never saw. Guessing is where a claim gets attached to the wrong file. The repair is a **structured record** produced at the **point of observation**: path, symbol, line range, and the snippet standing as evidence.
 
 Two named alternatives fail instructively. **Concatenation offered as integration** hands the synthesiser every transcript and **imposes no structure** at all. Attribution then gets worked out a **second time downstream**, when it was free the first time. **Regular expressions over summaries** extract whatever a summary happened to mention. Every **omission stays omitted** and reads as an absence of findings.
@@ -177,6 +179,76 @@ Wrong answers here **name real architectures**. None of them is stupid. Every on
 
 One habit does more than the table. Before comparing options, name what the scenario says is unknown when the run begins, and what it says is already settled. Almost every wrong answer here moves a decision to the wrong side of that line.
 
+## Worked Examples From the December 2026 Practice Set
+
+The 5 scenarios below are adapted from Matthew Purcell's *Claude Certified Developer – Foundations: Full Practice Question Set, December 2026 Updated Exam*, used under the Creative Commons Attribution-NonCommercial 4.0 licence (CC BY-NC 4.0). The organisations are fictional and come from that set; the wording has been shortened, and the reasoning ties each answer back to this chapter. These are practice items written by a third party, not questions from the exam. Read the scenario and choose before reading the answer.
+
+### Practice 1.1: Ninety-Two Per Cent Known Steps
+
+You are designing loan-document checking for Tallowmere Credit Union. For 92% of applications the same five checks run in the same order, and the regulator requires a reproducible record of each check. The other 8% contain unusual documents that need open-ended investigation, and a wrong approval is costly. Which architecture fits?
+
+- **A.** An orchestrator agent that delegates each of the five checks to its own subagent.
+- **B.** A code-defined workflow that runs and logs the five checks, with unusual applications routed to a bounded agent and then to a human reviewer.
+- **C.** A single autonomous agent with all five checks in its system prompt, keeping a full transcript for the regulator.
+- **D.** A code-defined workflow for every application, rejecting any that do not fit the five checks.
+
+**Answer: B.** Known steps take a chain, unknown ones an agent: this chapter's title applies **per path**, not per system. The routine majority gets a reproducible workflow, the open-ended minority gets a bounded agent, and the costly error gets a person.
+
+**The others.** A and C put the reproducible checks behind a model's choices, and a transcript is not a reproducible record. D rejects good applications because they are unusual.
+
+### Practice 1.2: Six Subagents for a Four-Thousand-Token Contract
+
+At Saltmarsh Media you inherit a contract-summary agent split into six subagents: parties, dates, fees, draft, check and format. Each contract is about 4,000 tokens. Compared with the earlier single agent, cost is four times higher, latency has doubled, and some summaries state fee terms that contradict their own dates and parties. Which restructuring addresses the cause?
+
+- **A.** Add a seventh subagent that compares the draft with the contract and sends contradictions back.
+- **B.** Run the six subagents in parallel and merge their outputs.
+- **C.** Have each subagent return its full transcript to the parent, which passes it all to the drafting subagent.
+- **D.** Fold the six steps back into one agent that reads the contract once; reserve subagents for work that is independent and too large for one context.
+
+**Answer: D.** Subagents earn their cost when the work **splits cleanly** or **overflows one context**. Neither is true of a 4,000-token contract whose parts depend on each other, and splitting it means no single context sees the whole document, which is where the contradictions come from.
+
+**The others.** A adds a stage to catch errors the split creates. B keeps the split and makes the parts more independent, not less. C pays for the subagents and then reassembles the context they were meant to separate.
+
+### Practice 1.4: Six Turns to Pick One of Seven Labels
+
+Brindle Foods classifies 50,000 supplier emails each night into one of seven categories. A colleague built an agent with a lookup tool. Traces show six turns per email on average, and the lookup never changes the category. Results are read the next morning, and the bill is five times the estimate. Which redesign fits?
+
+- **A.** Move the agent to the smallest model tier and review the bill after four weeks.
+- **B.** Remove the lookup tool and keep the agent loop, with real-time requests.
+- **C.** Cap the agent at two turns per email and send capped runs to a person.
+- **D.** Replace the agent with one classification call per email, sent through the Message Batches API.
+
+**Answer: D.** A fixed, single-step classification is a **call, not an agent**, and nobody waits for each result, which makes it batch work at half the standard price (chapter 3).
+
+**The others.** A pays less per token for five unnecessary turns. B removes the useless tool but still pays real-time prices for overnight work. C caps the waste while keeping a loop that contributes nothing, and capped runs end without an answer.
+
+### Practice 1.8: "Helps With SQL"
+
+An Agent SDK application at Pinecrest Analytics defines a subagent named `sql-auditor` with the description "Helps with SQL". The main agent almost never delegates to it, and when it does the subagent asks which tables are involved, although the main agent discussed them with the user a few turns earlier. Which **two** corrections address these problems?
+
+- **A.** Rewrite the description to say specifically what the subagent does and when to use it.
+- **B.** Give the subagent a tool that lists every table and column.
+- **C.** Have the main agent include the table names and relevant decisions in the prompt it passes to the subagent.
+- **D.** Remove the `tools` field so the subagent inherits all the parent's tools.
+- **E.** Raise the subagent's `maxTurns` limit.
+
+**Answer: A and C.** Claude decides whether to delegate **from the description**, and a subagent starts with a fresh context: it receives its own system prompt and the prompt string passed through the Agent tool, not the parent's conversation. A vague description and a thin handoff produce exactly these two symptoms. See this chapter's section on handing work to a subagent.
+
+**The others.** B lets it list tables, not learn which ones the user settled on. D widens tools, and passes no history. E gives more turns, not more knowledge.
+
+### Practice 1.11: Reading Three Hundred Pages Twice
+
+A due-diligence agent at Harrow & Finch delegates "read the 300-page data-room index" to a subagent, which returns a short list of findings. Ten minutes later the main agent sends a follow-up about item 14 to the same subagent type, and the trace shows the new subagent reading all 300 pages again. Which change corrects this?
+
+- **A.** Resume the original subagent by its agent ID within the same session, so the follow-up runs with its earlier history.
+- **B.** Have the first subagent return all 300 pages to the main agent.
+- **C.** Pass the first subagent's findings to a new subagent with the follow-up.
+- **D.** Tell the subagent in its system prompt to remember documents it has read.
+
+**Answer: A.** Every invocation starts fresh and only the final message returns to the parent. **Resuming** the subagent continues its own history, including what it already read.
+
+**The others.** B moves the whole index into the main context, defeating the delegation. C helps only if the answer is in the short findings list. D cannot help a context that starts empty.
+
 ## What to Remember
 
 - The **enumeration test**: can the **sequence of steps** be **written down before the input arrives**? If it can, **code holds the plan** and the model works inside each step. If it cannot, the **model holds the plan** and **code holds the limits**: turn caps, spend caps, validation.
@@ -219,3 +291,5 @@ One habit does more than the table. Before comparing options, name what the scen
 11. Two ways of building are contrasted: direct model prompting through the Messages API, suited to custom agent loops and fine-grained control, and a pre-built configurable agent runtime on managed infrastructure, suited to long-running and asynchronous work, where the agent is defined once as a versioned resource and the application sends events and streams results back. Anthropic, *Claude Managed Agents overview* (Claude Platform Docs, accessed 2026-09-09), [https://platform.claude.com/docs/en/managed-agents/overview](https://platform.claude.com/docs/en/managed-agents/overview)
 
 12. With subagents, skills and agent teams, Claude is the orchestrator, deciding turn by turn what to spawn next, and every result lands in a context window; a dynamic workflow moves the plan into a script, which holds the loop, the branching and the intermediate results, so the conversation's context holds only the final answer. It suits tasks needing more agents than one conversation can coordinate. Anthropic, *Orchestrate subagents at scale with dynamic workflows* (Claude Code Docs, accessed 2026-09-09), [https://code.claude.com/docs/en/workflows](https://code.claude.com/docs/en/workflows)
+
+13. Claude decides when to invoke a subagent from the task and each subagent's `description`, so descriptions should be clear and specific; a subagent can be resumed with its full conversation history, including previous tool calls and results, by extracting the `agentId` from the Agent tool result and passing `resume: sessionId` in a later query's options with the agent ID named in the prompt, since each `query()` call starts a new session by default. Anthropic, *Subagents in the SDK* (Claude Code Docs, accessed 2026-12-08), [https://code.claude.com/docs/en/agent-sdk/subagents](https://code.claude.com/docs/en/agent-sdk/subagents)

@@ -4,7 +4,7 @@
 
 ### What the Exam Actually Asks You to Build
 
-A practitioner guide for the Anthropic **CCDV-F** certification: 23 chapters, around 95K words with endnotes, covering all 24 skills across the eight exam domains of the **December 2026 exam guide**. Request mechanics and failure seams, model and thinking settings, prompt placement, structured output, context and cost, tools and MCP servers, agents and Claude Code, application design, configuration, tracing, prompt injection, guardrails, secrets, and what happens after deploy.
+A practitioner guide for the Anthropic **CCDV-F** certification: 23 chapters, around 115K words with endnotes and 70 worked examples, covering all 24 skills across the eight exam domains of the **December 2026 exam guide**. Request mechanics and failure seams, model and thinking settings, prompt placement, structured output, context and cost, tools and MCP servers, agents and Claude Code, application design, configuration, tracing, prompt injection, guardrails, secrets, and what happens after deploy.
 
 The editorial position is this: nearly every wrong answer on this exam is a mechanism that works perfectly well somewhere else. A Skill where a server was needed, a context file where a hook was needed, a retry where the failure was permanent. So knowing that a mechanism exists is worth very little, and knowing what it is for is worth almost everything. The book argues each choice to the point where the boundary between two mechanisms is visible, on the theory that reasoning transfers to a scenario nobody has seen and a memorised feature list does not.
 
@@ -166,9 +166,38 @@ The exam changed on 7 December 2026, and the book was revised for it on 8 Decemb
   - **Ch 7:** when to start a fresh session instead of compacting.
   - **Ch 3:** image downscaling and cropping.
   - **Chs 1 and 4:** API version `2026-10-21` removing `temperature`, `top_p` and `top_k`.
+  - **Ch 3:** streaming tool input (`input_json_delta`) and which content block each file type takes.
+  - **Ch 10:** remote MCP servers over HTTP with OAuth for per-caller identity.
+  - **Ch 12:** subagent selection by description, and resuming a subagent by its agent ID.
+  - **Ch 21:** the Agent SDK's permission evaluation order, and why `canUseTool` never runs in bypass mode.
+  - **Ch 22:** keeping API keys out of client apps: a back end per environment, or App Attest on Apple platforms.
+- **70 worked examples** (see below).
 - Chapters 15, 17 and 23 now support skills rather than owning them.
 
-The practice set was read as a list of topics the new exam weights, in the same way the YouTube recordings described above were. None of its questions appear in the book, and no sentence of the book rests on it alone.
+**Worked examples.** Every one of the 70 scenarios in Matthew Purcell's practice set is adapted into the chapter that owns its subject, as a section called *Worked Examples From the December 2026 Practice Set* placed before *What to Remember*. Each gives the scenario, the options, the answer and why, and why the other options fail, reasoned from that chapter. The book's guidance was checked against every answer in the set, and the gaps the set exposed were filled with cited material, so the chapters and the examples agree. The examples are practice items written by a third party, not exam questions.
+
+| Chapter | Practice set items |
+|---|---|
+| 1 | 5.1, 5.3 |
+| 2 | 2.12, 2.13 |
+| 3 | 2.1, 2.2, 2.3, 2.4, 2.5, 2.7, 2.14 |
+| 4 | 5.4, 5.5 |
+| 5 | 6.4, 6.5, 6.6 |
+| 6 | 2.8, 6.1, 6.7, 6.8, 6.9 |
+| 7 | 1.10, 1.12, 6.2, 6.3, 6.10 |
+| 8 | 5.2, 5.6, 5.7, 5.8 |
+| 9 | 8.1, 8.2, 8.7 |
+| 10 | 8.4, 8.5 |
+| 11 | 3.6, 8.3, 8.6 |
+| 12 | 1.1, 1.2, 1.4, 1.8, 1.11 |
+| 13 | 1.3, 1.5, 1.6, 1.7, 1.9 |
+| 14 | 2.9, 2.10, 3.1, 3.2, 3.3, 3.4, 3.5 |
+| 16 | 2.6 |
+| 18 | 2.11 |
+| 19 | 4.1 to 4.7 |
+| 20 | 7.1, 7.2, 7.5 |
+| 21 | 7.3, 7.4 |
+| 22 | 7.6 |
 
 ## Coverage cutoff
 
@@ -180,7 +209,7 @@ The book was written by Claude Code under my instruction, and the preface says s
 
 ## What's not in scope
 
-This is not a Claude Code tutorial, a getting-started guide, a prompt cookbook, or an API reference. It contains no practice questions, no drills, and nothing for you to answer. The reader is assumed to be a working developer who has called an API and knows what a tool call, a context window and a retry are. The book does not teach you to use the platform; it teaches you to choose correctly between mechanisms that all work, which is what the exam is asking.
+This is not a Claude Code tutorial, a getting-started guide, a prompt cookbook, or an API reference. Apart from the 70 worked examples adapted from Purcell's practice set, it contains no drills; it is not a question bank. The reader is assumed to be a working developer who has called an API and knows what a tool call, a context window and a retry are. The book does not teach you to use the platform; it teaches you to choose correctly between mechanisms that all work, which is what the exam is asking.
 
 If you are after the architecture credentials instead, [claude-certified-architect-professional-guide](https://github.com/vkorost/claude-certified-architect-professional-guide) is the same treatment for CCAR-P, and [claude-certified-architect-guide](https://github.com/vkorost/claude-certified-architect-guide) for CCAR-F.
 
@@ -195,6 +224,8 @@ I am not employed by Anthropic or any AI vendor. The book was produced independe
 ## License
 
 Everything here (the chapter `.md` files, this README, and the cover) is licensed under **Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International (CC BY-NC-SA 4.0)**. See [`LICENSE`](./LICENSE).
+
+**Third-party material.** The worked-example scenarios are adapted from Matthew Purcell, *Claude Certified Developer – Foundations: Full Practice Question Set, December 2026 Updated Exam* (7 December 2026), licensed under [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/). They have been shortened and reworded, and the explanations rewritten to refer to this book. Purcell's licence requires attribution and non-commercial use, both of which this repository's licence also requires; keep his credit when you reuse those sections.
 
 You may share and adapt it for non-commercial purposes with attribution. Commercial reuse or redistribution of the written content, including republication as a book, a course, or any paid resource, is not permitted, and any derivative must carry the same license.
 

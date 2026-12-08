@@ -103,6 +103,36 @@ The table below is the **compressed form**. **Match** on what the **scenario** i
 
 One habit is worth more than the table. When two options both **look reasonable**, ask which **mechanism** each one **acts** on, then check which **mechanism the scenario named**. On this material the wrong option is almost always operating on a **real mechanism** that the **scenario never mentioned**.
 
+## Worked Examples From the December 2026 Practice Set
+
+The 2 scenarios below are adapted from Matthew Purcell's *Claude Certified Developer – Foundations: Full Practice Question Set, December 2026 Updated Exam*, used under the Creative Commons Attribution-NonCommercial 4.0 licence (CC BY-NC 4.0). The organisations are fictional and come from that set; the wording has been shortened, and the reasoning ties each answer back to this chapter. These are practice items written by a third party, not questions from the exam. Read the scenario and choose before reading the answer.
+
+### Practice 5.1: Two Thousand Tokens and a Sentence of Answer
+
+A contract-analysis endpoint at Calder Mutual runs adaptive thinking at high effort with `max_tokens` set to 2,000. On complex contracts the response comes back with `stop_reason` `max_tokens`, a sentence or two of visible text, and about 2,000 output tokens in the usage figures. What explains it, and what fixes it?
+
+- **A.** The model is refusing complex contracts; route them to a fallback model.
+- **B.** `max_tokens` caps thinking and visible text together; raise it.
+- **C.** The context window is full; shorten each contract.
+- **D.** Effort is a strict token budget that ran out; set effort to `max`.
+
+**Answer: B.** The output cap is a hard limit on everything the model generates in the response, **thinking included**. Effort is guidance about how much to think, not a budget, so high effort under a 2,000-token cap spends nearly all of it reasoning and leaves almost nothing for the answer. Model, thinking and effort are "three independent settings", as this chapter puts it, and the output cap is a fourth that bounds whatever the other three produce.
+
+**The others.** A refusal reports `refusal`, not `max_tokens`. C confuses the input-side window with the output cap that was actually hit. D is wrong on the mechanism and would make the model think more under the same cap.
+
+### Practice 5.3: The Test That Fails One Run in Eight
+
+A unit test at Everlight Studios sends a fixed prompt and asserts the reply equals a stored string character for character. It passes most runs and fails about one in eight, on replies that are correct but worded differently. A teammate proposes adding "Respond with exactly the same wording every time" and keeping the assertion. What is sound?
+
+- **A.** Keep the exact-match assertion and set `temperature` to 0 on every test request.
+- **B.** Adopt the teammate's instruction; it makes the wording stable enough.
+- **C.** Assert on properties of the output, such as required fields, and measure the pass rate over repeated trials.
+- **D.** Compare each reply with the stored string by similarity score above a threshold.
+
+**Answer: C.** Generation is sampled, so the same input can be worded differently and nothing is broken. Under API version `2026-10-21` the sampling parameters are removed, so A is now a `400` as well as a non-solution. Test what must be true of **any** correct answer, and treat reliability as a rate over several trials.
+
+**The others.** A never guaranteed identical output even when it was accepted. B narrows the variation without removing it. D measures resemblance to one stored answer, not whether the reply is correct.
+
 ## What to Remember
 
 - A **token is the unit** of **billing**, of the **window**, and of **reasoning spend**, worth roughly **3.5 English characters** in Claude. **Input, output and thinking** are all counted in it, at **different rates**.

@@ -106,6 +106,102 @@ Wrong answers on diagnosis are **competent engineering** aimed one step **too ea
 
 One **habit transfers** past the table. For any option offered as a fix, ask what it would have to **observe** to be right, then check whether **anybody in the scenario is observing** it.
 
+## Worked Examples From the December 2026 Practice Set
+
+The 7 scenarios below are adapted from Matthew Purcell's *Claude Certified Developer – Foundations: Full Practice Question Set, December 2026 Updated Exam*, used under the Creative Commons Attribution-NonCommercial 4.0 licence (CC BY-NC 4.0). The organisations are fictional and come from that set; the wording has been shortened, and the reasoning ties each answer back to this chapter. These are practice items written by a third party, not questions from the exam. Read the scenario and choose before reading the answer.
+
+### Practice 4.1: A Judge Fitted to Its Own Tuning Set
+
+At Petrel Assurance you build an LLM judge for claim-summary quality. You tuned its rubric against 60 human-labelled summaries until it agreed on 57. After it was given gating authority, a spot check of 200 newly labelled production summaries shows 71% agreement. What should you conclude?
+
+- **A.** The rubric was fitted to the tuning examples; measure agreement on a held-out labelled set before the judge gates anything.
+- **B.** The spot-check sample is too small; label far more before concluding anything.
+- **C.** Production summaries are harder; drop them and re-check against the original 60.
+- **D.** The judge is noisy; run it several times and take the majority.
+
+**Answer: A.** Agreement measured on the examples used to tune the rubric is a **training score**. A judge is calibrated against human labels it was not tuned on, which this chapter's evaluation-design section treats as the condition for trusting it.
+
+**The others.** B dismisses 200 labels that already show a large gap. C discards the evidence of the problem. D stabilises a miscalibrated verdict.
+
+### Practice 4.2: Ninety-Six Per Cent, With Fraud at Two
+
+A router at Halden Works assigns tickets to one of nine queues. In the 5,000-ticket golden set, 2% belong to the fraud queue, and a missed fraud ticket is the costly error. A candidate prompt scores 96% overall, and the product owner wants to ship on that. Which evaluation gives a defensible decision?
+
+- **A.** Cosine similarity between each ticket and its queue's description.
+- **B.** An LLM judge rating each routing from 1 to 5.
+- **C.** Code-graded exact match against the golden labels, reported per queue, with a minimum recall set for the fraud queue.
+- **D.** Overall accuracy on a golden set enlarged to 50,000 with the same mix.
+
+**Answer: C.** Routing has a correct answer, so **code grading** is exact and cheap. Reported per queue with a recall floor on the costly class, the number answers the question that matters: a router could miss half of all fraud and still score 96% overall.
+
+**The others.** A measures resemblance, not correctness. B adds a model's judgement where an exact answer exists. D measures the same misleading average more precisely.
+
+### Practice 4.3: Clause 14.3 Does Not Exist
+
+A warranty assistant at Lyrebird Appliances answers from policy passages a search service retrieves. Customers report answers citing clauses that do not exist. One trace shows retrieved passages `[]` (the search timed out), the prompt "Answer the customer's question using the passages below", and the output "Under clause 14.3, water damage is covered for 24 months." What is the failure and the recovery?
+
+- **A.** Format drift: require clause numbers in a structured field and reject unknown ones.
+- **B.** Context loss from compaction: raise the compaction threshold.
+- **C.** Hallucination from limited capability: move to a more capable model.
+- **D.** Hallucination from missing context: detect empty retrieval, and give the model a way to say the answer was not found.
+
+**Answer: D.** The trace shows the cause: **no passages and no permission to decline**. Recovery belongs at both ends, in the integration that let an empty retrieval through and in the prompt that offered no "not found". This is the empty-retrieval case in this chapter's diagnosis table.
+
+**The others.** A catches some invented clause numbers after the fact. B blames compaction in a trace where retrieval returned nothing. C asks a stronger model to answer from nothing.
+
+### Practice 4.4: Proving a Shorter Prompt Did Not Regress
+
+You have rewritten a system prompt at Sandpiper Rail to cut its length by 40%. Before release you must show booking-change handling has not regressed. Outputs vary run to run, and two incidents last quarter involved date changes crossing midnight. Which **two** steps belong in the evaluation?
+
+- **A.** Run the old and new prompts on the same golden set, five trials each, and compare pass rates.
+- **B.** Ask the model whether the shorter prompt preserves the longer one's behaviour.
+- **C.** Run each prompt once on ten examples and read the outputs side by side.
+- **D.** Release to a small share of users and compare complaint rates.
+- **E.** Add the two incident scenarios as regression cases that must pass.
+
+**Answer: A and E.** Varying output means **repeated trials on the same set**, compared as rates; known failures become **regression cases** so they cannot return unnoticed. Both are in this chapter's evaluation-design section.
+
+**The others.** B asks for an opinion instead of a measurement. C is one noisy sample. D finds out in production, slowly, through complaints.
+
+### Practice 4.5: A Total of 1.0
+
+Finance staff at Tamarind Pay report invoice totals of 1.0 for large invoices. A trace shows the model output `{"total": "1,250.00", "currency": "AUD"}` and the stored record `total = 1.0`. Where does the failure originate?
+
+- **A.** In the model output, which drifted from format; add an example of a correct total.
+- **B.** In the integration layer, which mis-parses the formatted string; fix the parser and require a numeric type in the schema.
+- **C.** In the storage layer, which rounds; widen the column.
+- **D.** In the model output, which hallucinated; tell it to double-check amounts.
+
+**Answer: B.** The model's value is correct; the stored value is not. The trace locates the fault **between** them, where a parser read "1,250.00" as 1.0. A test says it broke; a trace says where.
+
+**The others.** A and D fix a model output that was right. C would store 1.0 in a wider column.
+
+### Practice 4.6: The Tool That Disappeared
+
+A migration assistant at Sorrel Systems calls tools correctly on the first turn of each session. On later turns it writes "Next I would run the schema check" and stops. The trace shows the first request lists `lookup_table`, `lookup_column` and `run_schema_check`; the second lists only the first two. What is the failure?
+
+- **A.** Under-acting from the model: tell it to act without describing.
+- **B.** Under-acting from the integration: the harness sends a reduced tool list on follow-up requests.
+- **C.** A refusal: route to a fallback model.
+- **D.** Context loss: compact before each follow-up.
+
+**Answer: B.** The model can only call tools **listed in the request**, and the second request does not list it. This is the vanishing-tool case in this chapter's diagnosis table: the symptom appears in the model's output, the cause in the harness.
+
+**The others.** A instructs the model to call a tool it cannot see. C: nothing was refused. D: the tool was not forgotten but removed.
+
+### Practice 4.7: "Why Can't I Pay by Gift Card?"
+
+A feedback classifier at Bluewren Books labels comments as complaint, suggestion or question. Running the same 300 comments five times gives a different label on 22% of them, and almost all unstable comments fit two labels, such as "Why can't I pay by gift card?". Which recovery addresses the cause?
+
+- **A.** Define how overlapping cases are labelled, add examples, and re-measure consistency.
+- **B.** Move to the most capable model tier and repeat the check.
+- **C.** Run each comment several times in production and store the majority label.
+- **D.** Store the first label each comment receives and reuse it.
+
+**Answer: A.** The instability comes from an **ambiguous label definition**, not from the model. Deciding the overlapping case removes the ambiguity, and re-measuring shows whether it worked (chapter 5's warning against keeping the failing population outside the loop).
+
+**The others.** B asks a stronger model to guess a rule nobody wrote. C pays several times per comment to average over an undefined rule. D freezes whichever arbitrary label came first.
+
 ## What to Remember
 
 - Every check has a **field of view**, the **bounded span of the run** it can see: one function, one call, one flow, one number. A **seam sits inside neither component**, so a suite where **every part passes** claims something about **parts, not about the product**.

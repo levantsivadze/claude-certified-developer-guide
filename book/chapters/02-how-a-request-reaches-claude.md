@@ -150,6 +150,36 @@ Wrong answers on **integration mechanics** almost never describe something impos
 
 The transferable habit is to **name the seam before naming the fix**. Say out loud whether the failure is in what you **sent**, in getting it there, or in what **came back**, and roughly half the options in front of you **stop being plausible**.
 
+## Worked Examples From the December 2026 Practice Set
+
+The 2 scenarios below are adapted from Matthew Purcell's *Claude Certified Developer – Foundations: Full Practice Question Set, December 2026 Updated Exam*, used under the Creative Commons Attribution-NonCommercial 4.0 licence (CC BY-NC 4.0). The organisations are fictional and come from that set; the wording has been shortened, and the reasoning ties each answer back to this chapter. These are practice items written by a third party, not questions from the exam. Read the scenario and choose before reading the answer.
+
+### Practice 2.12: Three Failures, One Retry Loop
+
+An integration at Solstice Telecom retries every failed Messages API call five times, one second apart. Yesterday's logs show three kinds of failure: `400 invalid_request_error` after a schema change, `429 rate_limit_error` carrying a 20-second `retry-after`, and client timeouts on non-streaming requests that generate very long reports. Which handling matches the API's error semantics?
+
+- **A.** Stop retrying the 400, wait for `retry-after` on the 429, and switch the long report requests to streaming.
+- **B.** Stop retrying the 400, wait for `retry-after` on the 429, and lower `max_tokens` until the long requests finish in time.
+- **C.** Retry all three with exponential backoff and jitter, five attempts each.
+- **D.** Stop retrying the 400 and the 429 as client errors, and raise the client timeout.
+
+**Answer: A.** Each failure lives in a different seam. The 400 sits in the **integration seam**: the request is invalid and will fail identically forever. The 429 is **transport**: recoverable after the wait the service named. The timeouts are long generations on one non-streamed call, which is the case streaming exists for (chapter 3).
+
+**The others.** B truncates the reports the requests exist to produce. C burns attempts on a request that cannot succeed and ignores the wait the 429 asked for. D gives up on a recoverable rate limit and keeps holding long non-streaming connections open.
+
+### Practice 2.13: An Error That Arrived After the 200
+
+A drafting tool at Wexcombe Council streams responses with a raw SSE client. Under load, several streams delivered some text and then an `error` event carrying `overloaded_error`, after the HTTP status had already been `200`. The tool saved each partial draft as a finished document, because its retry logic inspects only the status code. Which correction fits how streaming errors are delivered?
+
+- **A.** Treat an error event as a failed request even after a 200, and retry with backoff.
+- **B.** Raise the read timeout so the stream has longer to recover.
+- **C.** Close the stream on an error event and save the text received so far.
+- **D.** Save the partial text, request a new completion and append its output.
+
+**Answer: A.** On a stream the status code is settled before generation finishes, so an error can arrive **inside** a connection that already returned `200`. Status-code handling never sees it; the stream reader has to treat the error event as the failure, and an overload is a transport fault worth a bounded retry.
+
+**The others.** B treats a terminal event as a pause; nothing more arrives. C keeps saving truncated drafts as finished work. D stitches two independent generations into one document, with gaps or repeats at the seam.
+
 ## What to Remember
 
 - The **four-part call** is **address, headers, body, response**: an endpoint and method, a **credential plus `anthropic-version` plus content type**, a JSON payload, and a reply that carries a **status code, headers and a body** you have to interpret separately.

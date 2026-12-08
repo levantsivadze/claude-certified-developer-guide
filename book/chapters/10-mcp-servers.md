@@ -38,6 +38,8 @@ Two anti-patterns fall out, and both sound like consistency. A **listening port 
 
 **Transport is chosen per deployment** rather than fixed by the protocol, so one server can run over pipes locally and be **hosted over HTTP** for the shared case. A third shape **skips the process boundary**, with the server defined in your own application code and running in-process.<sup>[6]</sup> Configuration follows the same fact: an entry **carrying a command** is **stdio by default**, and an entry carrying a `url` needs an **explicit type** of `http`, `sse` or `ws`.<sup>[7]</sup>
 
+**Identity follows the transport.** A stdio server runs as whoever launched it. A remote server serves **many callers**, so it needs to know **which one** is asking. Claude Code recommends **HTTP** for remote servers, the most widely supported transport for cloud-based services, and HTTP **supports OAuth**: each user authenticates from **`/mcp`**, and the tokens are stored per server.<sup>[13]</sup> One **shared token** for every caller serves remotely and erases who called, which is the trust-boundary problem a later section of this chapter takes up.
+
 ## The Host Owns the Client, and a Server Never Sees the Whole Conversation
 
 The architecture is **host, client, server**. The host application creates and manages client instances, each client talks to **exactly one server**, and the host **enforces the boundaries** between them.<sup>[1]</sup>
@@ -93,6 +95,36 @@ Wrong answers here describe **real engineering**: one transport standardised on,
 
 One habit transfers past the table. Name the **deployment facts** the scenario stated: **how many consumers**, **where each runs**, how their **privileges differ**. Then check whether the option in front of you used them.
 
+## Worked Examples From the December 2026 Practice Set
+
+The 2 scenarios below are adapted from Matthew Purcell's *Claude Certified Developer – Foundations: Full Practice Question Set, December 2026 Updated Exam*, used under the Creative Commons Attribution-NonCommercial 4.0 licence (CC BY-NC 4.0). The organisations are fictional and come from that set; the wording has been shortened, and the reasoning ties each answer back to this chapter. These are practice items written by a third party, not questions from the exam. Read the scenario and choose before reading the answer.
+
+### Practice 8.4: Two Hundred Laptops and One Cloud Agent
+
+The platform team at Coolibah Energy has wrapped its work-order system as an MCP server. It must serve 200 engineers using Claude Code on their laptops and a production agent running in the cloud. Access must be tied to each caller's identity, and fixes should deploy in one place. Which transport and authentication fit?
+
+- **A.** A stdio server installed on every laptop and in the agent's container, reading one shared service token from an environment variable.
+- **B.** A remote server over Streamable HTTP, with OAuth-based authorisation.
+- **C.** A remote server over Streamable HTTP, with one shared API token for all engineers and the agent.
+- **D.** A remote server over Streamable HTTP that identifies each caller by source IP address.
+
+**Answer: B.** Many clients on many machines and one place to deploy point to a **remote** server, which is this chapter's "transport by locality". Per-caller identity points to **OAuth**, which the MCP specification uses for remote servers and which Claude Code supports through `/mcp`.
+
+**The others.** A puts 201 copies to update in the field and shares one identity between all of them. C serves remotely but erases who called. D ties identity to network location, which shared offices, VPNs and cloud egress make meaningless.
+
+### Practice 8.5: Resource, Tool or Prompt
+
+You are designing an MCP server for the parts system at Wombat Wheels. It must offer the parts-catalogue schema, which host applications should be able to attach as context; an action that places an order; and a stock-take report template that staff choose from a menu and fill in. Which mapping to MCP primitives fits?
+
+- **A.** Schema as a resource, order placement as a prompt, report template as a tool.
+- **B.** All three as tools, with read-only hints on the schema and the template.
+- **C.** Schema as a resource, order placement as a tool, report template as a prompt.
+- **D.** Schema as a prompt, order placement as a tool, report template as a resource.
+
+**Answer: C.** The three primitives differ by **who decides to use them**: the application attaches resources, the model calls tools, and the user picks prompts. Context to attach is a resource, an action with side effects is a tool, and a template a person selects from a menu is a prompt.
+
+**The others.** A gives the model no way to place an order and makes the template something the model invokes. B makes the model fetch context the application should attach, and hides the template from the menu. D reverses the schema and the template.
+
 ## What to Remember
 
 - A **server earns its place** on two facts: **more than one consumer**, and an **interface moving independently** of all of them. One consumer and a **stable interface** make a **directly wired tool cheaper**.
@@ -127,3 +159,5 @@ One habit transfers past the table. Name the **deployment facts** the scenario s
 11. MCP servers must not accept any tokens that were not explicitly issued for the MCP server; a server that passes tokens through without validating their claims, including audience, lets an actor holding a stolen token use the server as a proxy for data exfiltration, and bypasses controls such as rate limiting, request validation and traffic monitoring that depend on the token audience. Model Context Protocol, *Security Best Practices* (accessed 2026-09-09), [https://modelcontextprotocol.io/specification/draft/basic/security_best_practices](https://modelcontextprotocol.io/specification/draft/basic/security_best_practices)
 
 12. By default anyone running Claude Code can connect any MCP server they choose; Anthropic reviews connectors against its listing criteria before adding them to its directory but does not security-audit or manage any MCP server, and an administrator can restrict which servers run in the organisation, from deploying a fixed approved set through a managed configuration file to disabling MCP entirely, or filtering what users configure with allowlists and denylists. Anthropic, *Control MCP server access for your organization* (Claude Code Docs, accessed 2026-09-09), [https://code.claude.com/docs/en/managed-mcp](https://code.claude.com/docs/en/managed-mcp)
+
+13. HTTP servers are the recommended option for connecting to remote MCP servers and the most widely supported transport for cloud-based services; HTTP supports OAuth, users authenticate to remote servers from `/mcp`, and Claude Code stores the OAuth tokens and client registration per server. Anthropic, *Connect Claude Code to tools via MCP* (Claude Code Docs, accessed 2026-12-08), [https://code.claude.com/docs/en/mcp](https://code.claude.com/docs/en/mcp)

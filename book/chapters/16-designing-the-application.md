@@ -179,6 +179,23 @@ Wrong answers on application design are **unusually convincing**, because most o
 
 **One habit transfers** past the table. For every option, ask what would have to be true for the **guarantee to hold**, and then ask who checks it. If the answer to the **second question is the model**, the option is describing an **improvement rather than a control**.
 
+## Worked Examples From the December 2026 Practice Set
+
+The scenario below is adapted from Matthew Purcell's *Claude Certified Developer – Foundations: Full Practice Question Set, December 2026 Updated Exam*, used under the Creative Commons Attribution-NonCommercial 4.0 licence (CC BY-NC 4.0). The organisations are fictional and come from that set; the wording has been shortened, and the reasoning ties each answer back to this chapter. These are practice items written by a third party, not questions from the exam. Read the scenario and choose before reading the answer.
+
+### Practice 2.6: Conventions Claude Code Follows and the API Ignores
+
+Engineers at Fennick Labs keep review conventions in the repository's `CLAUDE.md`, and Claude Code follows them. A new pull-request reviewer service calls the Messages API directly with the diff as the user message, and its reviews ignore the conventions entirely. What explains it?
+
+- **A.** `CLAUDE.md` is loaded by Claude Code, not by the Messages API; the service must supply the conventions itself, for example in its system prompt.
+- **B.** The API ranks `CLAUDE.md` below the user message; move the diff into the system prompt.
+- **C.** The service's key belongs to another workspace; use a key from the same workspace.
+- **D.** The diff crowds out the conventions; send one file per request.
+
+**Answer: A.** Instructions land where **the surface puts them**, as this chapter's title has it. `CLAUDE.md` is a Claude Code convention; the API sees only what the request contains.
+
+**The others.** B invents a ranking for a file the API never reads, and moves untrusted content into the system prompt. C confuses billing scope with context. D treats an absence as a dilution.
+
 ## What to Remember
 
 - A **crossing rule** names three things: what may **cross**, which **component decides**, and what **happens to material that fails**. An edge with no rule is not an absent edge, it is one where **nothing is checked** because no component believes the check is its own.

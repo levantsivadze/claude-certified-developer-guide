@@ -104,6 +104,49 @@ Wrong answers here **name mechanisms that work**. Every one of them is **somebod
 
 One habit transfers past the table. Before comparing options, answer the **two questions** from the **scenario's own words**: what has to **execute**, and how many **consumers** were named. An option that would be correct under a **different answer** to either question is the one **placed there to catch** you.
 
+## Worked Examples From the December 2026 Practice Set
+
+The 3 scenarios below are adapted from Matthew Purcell's *Claude Certified Developer – Foundations: Full Practice Question Set, December 2026 Updated Exam*, used under the Creative Commons Attribution-NonCommercial 4.0 licence (CC BY-NC 4.0). The organisations are fictional and come from that set; the wording has been shortened, and the reasoning ties each answer back to this chapter. These are practice items written by a third party, not questions from the exam. Read the scenario and choose before reading the answer.
+
+### Practice 8.3: Public Notices and a Private Database
+
+A dispatch assistant at Ironstone Haulage needs current road-closure notices from public websites, and delivery records from a database reachable only inside the company network. A developer has started a custom web-scraping tool and proposes exposing the database to the internet so that "Claude can query it directly". Which design fits where each capability should execute?
+
+- **A.** The built-in web search tool for the notices, and the built-in code execution tool to connect to the database.
+- **B.** Both as custom tools, with the system prompt saying which Claude should execute itself.
+- **C.** Finish the scraper, and expose the database through a public endpoint that a second custom tool calls.
+- **D.** The built-in web search tool for the notices, and a custom tool for the records that your service runs inside the network.
+
+**Answer: D.** This chapter decides the mechanism by **where it must execute**. Public web content is what the server-side search tool exists for. A private database is reached by a client tool: Claude asks, your code runs inside the network, and the database never faces the internet.
+
+**The others.** A runs code in Anthropic's sandbox, outside the network that can reach the database. B misunderstands client tools: Claude never executes them itself. C builds and maintains what is built in, and opens the database to the internet.
+
+### Practice 8.6: A Procedure Is Not a Connection
+
+Analysts at Peppertree Capital already have an MCP server giving Claude live access to the finance database. What they lack is consistency: the quarterly report must follow a 14-step house procedure covering which tables to query, how to reconcile them and how to lay out the result. The finance team owns the procedure and changes it a few times a year. Which mechanism should carry it?
+
+- **A.** A custom tool in each analyst application that returns the full text of the procedure.
+- **B.** A second MCP server exposing the 14 steps as 14 separate tools.
+- **C.** A skill that documents the procedure, maintained by the finance team.
+- **D.** A longer description on each tool of the existing MCP server, explaining the procedure.
+
+**Answer: C.** This chapter's execution question separates **live access**, which the MCP server already supplies, from **knowledge** of how to use it, which a skill supplies when the task calls for it. A procedure that its owners revise as a document is the case skills exist for.
+
+**The others.** A builds the same tool into every application. B turns a procedure into tool calls without the reasoning that connects them. D loads the procedure on every request that lists those tools, and couples the finance team's document to the server's code.
+
+### Practice 3.6: One Bundle for Twelve Repositories
+
+A team at Orrery Systems has built a review skill, a security-reviewer subagent, a formatting hook and an MCP server configuration. Twelve repositories should use all four, engineers should receive updates without copying files, and the team wants numbered versions. How should it package and distribute them?
+
+- **A.** Combine the skill, the subagent's prompt and the hook's command into one shared `CLAUDE.md` that each repository imports.
+- **B.** Commit them to a template repository and copy its `.claude` directory into each repository.
+- **C.** Bundle the four as a plugin, published through a marketplace all twelve repositories enable.
+- **D.** Have each engineer place the four in `~/.claude` on their own machine.
+
+**Answer: C.** A plugin packages skills, subagents, hooks and MCP servers as **one versioned unit**, and a marketplace gives every repository the same source to install and update from. Chapter 14 covers what each machine still has to do to install it.
+
+**The others.** A turns executable parts into advisory text; a hook or an MCP server cannot be delivered as instructions. B distributes a snapshot; twelve copies drift. D ties the setup to individual machines, outside review and version control.
+
 ## What to Remember
 
 - What **fits is settled by the capability**, never by a **ranking of mechanisms**. Any claim that **one mechanism always wins**, on cost or on anything else, has **ignored the requirement** it was asked about.

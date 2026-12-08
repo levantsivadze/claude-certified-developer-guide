@@ -120,6 +120,101 @@ Wrong options here describe **configurations real teams ship**. What makes one w
 
 One **habit transfers** past the table. Before you compare options, ask what a fresh clone on a **machine nobody has configured** would inherit.
 
+## Worked Examples From the December 2026 Practice Set
+
+The 7 scenarios below are adapted from Matthew Purcell's *Claude Certified Developer – Foundations: Full Practice Question Set, December 2026 Updated Exam*, used under the Creative Commons Attribution-NonCommercial 4.0 licence (CC BY-NC 4.0). The organisations are fictional and come from that set; the wording has been shortened, and the reasoning ties each answer back to this chapter. These are practice items written by a third party, not questions from the exam. Read the scenario and choose before reading the answer.
+
+### Practice 2.9: A Deny Rule, a Personal Allow and a CLI Flag
+
+At Greywater Utilities you commit a deny rule for `Bash(curl *)` to the repository's `.claude/settings.json`. One developer has an allow rule for `Bash(curl *)` in `~/.claude/settings.json`. The CI job runs Claude Code headless with `--allowedTools "Bash(curl *)"`. How does the change affect the two environments?
+
+- **A.** Matching curl commands are denied in both: deny rules are evaluated before any allow rule.
+- **B.** Denied for the developer, allowed in CI: command-line flags override settings files.
+- **C.** Denied in CI, allowed for the developer: user settings override shared project settings.
+- **D.** Allowed in both: a narrower-scope allow takes precedence over a shared deny.
+
+**Answer: A.** Rules are evaluated **deny first, then ask, then allow**, and the first match decides. A flag or a personal file only adds an allow rule, and an allow cannot carve an exception out of a deny. (Project settings also outrank user settings.)
+
+**The others.** B and D treat scope or source as overriding the evaluation order. C gets the precedence between project and user settings backwards.
+
+### Practice 2.10: The Skill That Exists Everywhere but CI
+
+Developers at Nimbus Yard use a release-notes skill from a plugin in the company marketplace. The repository's `.claude/settings.json` lists the marketplace and enables the plugin, and each developer installed it locally. The nightly CI job runs `claude -p "/release-tools:release-notes"` on a fresh runner and fails because the skill does not exist. Which change makes it available?
+
+- **A.** Paste the skill's instructions into `CLAUDE.md`.
+- **B.** Pre-approve the skill with an `--allowedTools` entry.
+- **C.** Copy the skill folder from a developer's plugin cache into `~/.claude/skills` on the runner image.
+- **D.** Add CI steps that register the marketplace and run `claude plugin install` for the plugin at project scope.
+
+**Answer: D.** Enabling a plugin in project settings **declares** it; it is not installed until something installs it on that machine. A fresh runner needs the marketplace added and the plugin installed, or an image that already has them. See this chapter's section on shipping extensions.
+
+**The others.** A loads the procedure into every session and still provides no namespaced command. B permits a skill that is not present. C makes an unversioned copy that drifts and loses the `release-tools:` namespace.
+
+### Practice 3.1: The Cloud Session That Ignored Her Preferences
+
+A developer at Cobalt Orchard keeps preferences in `~/.claude/CLAUDE.md` and a formatting hook in `~/.claude/settings.json`. Both apply in the terminal and the VS Code extension. In a cloud session for the same repository started from claude.ai/code, the repository's `CLAUDE.md` is followed, but her preferences and hook are not. What explains it?
+
+- **A.** The web runs a different engine that ignores hooks and user instructions.
+- **B.** Project instructions override user instructions on the web.
+- **C.** User settings take a while to sync to the web.
+- **D.** A cloud session starts from a fresh clone and does not read `~/.claude` on her computer; put what the task needs in the repository.
+
+**Answer: D.** Every surface runs the same engine. Local surfaces read local files; a cloud session sees **only what is in the clone**. The repository's instructions were followed, which rules out A.
+
+**The others.** B invents an override for files that were never loaded. C assumes a sync that does not exist.
+
+### Practice 3.2: Two CI Steps on a Shared Runner
+
+A CI pipeline at Pemberly Health runs two steps on a shared runner where several jobs for the same repository use one checkout directory. Step 1 runs `claude -p "Analyse the failing tests" --output-format json`. Step 2 must fix what step 1 found, with its context intact, and a test-gate job runs between them. Which change is most reliable?
+
+- **A.** Add `--continue` to step 2 and run the steps back to back.
+- **B.** Read `session_id` from step 1's JSON output and pass it to step 2 with `--resume`.
+- **C.** Write step 1's result to a file and paste it into step 2's prompt.
+- **D.** Merge both steps into one run.
+
+**Answer: B.** `--resume` with an explicit ID continues **exactly that** conversation. `--continue` takes the most recent one in the directory, which on a shared runner may be another job's.
+
+**The others.** A works only on an idle machine. C passes conclusions without the files read or the reasoning. D is ruled out by the test gate.
+
+### Practice 3.3: Explore Without Editing; Run Only What Is Approved
+
+A team at Yarrow Pharmacy has two uses for Claude Code. An engineer wants to explore a legacy codebase and propose a refactoring plan, changing no files until she approves. Separately, a nightly job on a CI runner holding deployment credentials must run only pre-approved commands and refuse anything else without waiting for a person. Which modes fit?
+
+- **A.** `plan` for the exploration, and `dontAsk` with allow rules for the nightly job.
+- **B.** `acceptEdits` for the exploration, and `dontAsk` with allow rules for the nightly job.
+- **C.** `default` for the exploration, and `auto` for the nightly job.
+- **D.** `plan` for the exploration, and `bypassPermissions` for the nightly job.
+
+**Answer: A.** Plan mode reads and investigates without editing until a plan is approved. `dontAsk` turns anything that would prompt into a denial, so an unattended job runs only what allow rules pre-approve. This is this chapter's "where the human gate goes", answered once for a present human and once for an absent one. On a CI runner, supply the rules through `--allowedTools` or user or managed settings, since a repository's own allow rules are not applied in an untrusted folder.
+
+**The others.** B lets the exploration edit files. C relies on declining every prompt, and on a classifier where a fixed list is required. D approves everything on a runner with deployment credentials.
+
+### Practice 3.4: A Release Claude Must Never Start
+
+The platform team at Zephyr Motors has a ten-step release procedure that tags a build and triggers a deployment. Engineers want to start it by typing a command; Claude must never start it on its own, and the steps should not occupy context in sessions with no release. Which mechanism fits?
+
+- **A.** A custom subagent whose description says it performs releases.
+- **B.** A skill with default invocation settings, described as for use only when an engineer asks.
+- **C.** A section in the project `CLAUDE.md` listing the steps.
+- **D.** A skill with `disable-model-invocation: true`, run by its slash command.
+
+**Answer: D.** A skill's body loads only when invoked, and `disable-model-invocation` removes the model's ability to invoke it, so a workflow with side effects starts **only when a person types it**. See this chapter's section on who may start an extension.
+
+**The others.** A invites automatic delegation. B leaves the decision with the model. C loads all ten steps everywhere and still leaves the decision with the model.
+
+### Practice 3.5: Test Conventions in Forty Packages
+
+A 340-line `CLAUDE.md` at Umbra Security contains 120 lines that matter only when Claude touches test files, which match `**/*.test.ts` across 40 packages. The team wants those lines loaded when relevant and out of context otherwise, with no action from the engineer. Which mechanism fits?
+
+- **A.** A `PreToolUse` hook on Edit that prints the 120 lines when the path ends in `.test.ts`.
+- **B.** A skill containing the conventions, relying on its description to trigger.
+- **C.** A separate `CLAUDE.md` in each of the 40 packages.
+- **D.** A rules file in `.claude/rules` with `paths` frontmatter matching `**/*.test.ts`.
+
+**Answer: D.** A path-scoped rule loads **when Claude reads or edits a matching file** and stays out otherwise; one glob covers every package.
+
+**The others.** A repurposes a blocking mechanism to deliver guidance on every edit. B loads when the model matches a description, not when a file is touched. C needs 40 copies and loads for every file in the package.
+
 ## What to Remember
 
 - A **standing grant** is **authority set once in a file** and **inherited by every later session** without anyone re-deciding it. **Permission modes**, **settings files**, **context files** and **allow rules** all qualify, and scenarios are built on one meeting work it was **never sized** for.

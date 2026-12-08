@@ -138,6 +138,75 @@ Wrong answers here **describe real engineering**. Every one names something a co
 
 One habit beats the table. **Name the constraint** the scenario states before you compare anything, then ask which **options survive** it. Most wrong answers here are sound engineering the stated constraint had already **taken off the board**.
 
+## Worked Examples From the December 2026 Practice Set
+
+The 5 scenarios below are adapted from Matthew Purcell's *Claude Certified Developer – Foundations: Full Practice Question Set, December 2026 Updated Exam*, used under the Creative Commons Attribution-NonCommercial 4.0 licence (CC BY-NC 4.0). The organisations are fictional and come from that set; the wording has been shortened, and the reasoning ties each answer back to this chapter. These are practice items written by a third party, not questions from the exam. Read the scenario and choose before reading the answer.
+
+### Practice 1.3: A Small Team and a Private Network
+
+Vantor Robotics has three engineers and wants an agent that runs 30-minute firmware-migration tasks asynchronously. The team does not want to build or operate an agent loop. The agent's tools must run build commands against a repository and an artefact store reachable only inside Vantor's private network. Which runtime fits?
+
+- **A.** Claude Managed Agents with the default cloud sandbox, with the repository's credentials supplied to each session.
+- **B.** A custom agent loop against the Messages API, hosted on Vantor's servers.
+- **C.** Claude Managed Agents with a self-hosted sandbox environment, so that tools execute inside Vantor's network.
+- **D.** The Claude Agent SDK on each engineer's laptop over the VPN, started by hand.
+
+**Answer: C.** The question is **what you stop owning**, as this chapter's title has it. A managed runtime takes the loop off a three-person team; a self-hosted sandbox keeps tool execution, files and network egress inside infrastructure the company controls. (The practice set notes that self-hosted sandboxes were in beta when it was written; check their status before relying on them.)
+
+**The others.** A runs the builds outside the network that holds the repository. B meets the network constraint by building the harness the team wanted to avoid. D ties long asynchronous runs to laptops.
+
+### Practice 1.5: Configuration That Never Loaded
+
+You build a code-review agent with the Agent SDK for Corvid Games. The repository has a `CLAUDE.md` with review conventions and a `.claude/settings.json` with deny rules and a formatting hook. In production the agent ignores all three. The options set `setting_sources` to `["user"]` so the service account's personal settings load. Which correction makes the repository's configuration apply?
+
+- **A.** Add `"project"` to `setting_sources`.
+- **B.** Copy the `CLAUDE.md` text into every query's prompt.
+- **C.** List the formatter command in `allowed_tools`.
+- **D.** Set `permission_mode` to `bypassPermissions`.
+
+**Answer: A.** Project `CLAUDE.md`, settings-file rules and filesystem hooks load **through setting sources**. Omitting the option loads user, project and local; an explicit list **replaces** that default, so `"project"` has to be named. See this chapter's section on setting sources.
+
+**The others.** B delivers the conventions but not the deny rules or the hook. C pre-approves a tool; it does not read settings files. D changes approvals, not loading, and removes a safeguard.
+
+### Practice 1.6: The Policy Service Timed Out
+
+A payments agent at Marlowe Payments registers a `PreToolUse` hook on its transfer tool. The hook calls an internal policy service and returns deny when a transfer breaks policy. During an outage the service timed out, the callback raised an exception, and three transfers that should have been denied went through. Which change closes the gap?
+
+- **A.** Add a `PostToolUse` hook that calls the policy service after each transfer and raises an alert.
+- **B.** Add the policy text to the system prompt as a fallback.
+- **C.** Give the policy call a longer timeout and retries inside the callback.
+- **D.** Make the hook fail closed: catch the timeout and return deny, or configure the matcher to block when its callback fails.
+
+**Answer: D.** A callback that throws **does not block** the call by default, so a guard that depends on another service fails open. A control on an irreversible action must deny when it cannot decide. See this chapter's section on hook failure and `on_failure`.
+
+**The others.** A detects the breach after the money has moved. B replaces a deterministic check with instruction-following. C makes the failure rarer and leaves it open when it happens.
+
+### Practice 1.7: A Link Check After Every Edit
+
+A documentation agent at Astrolabe Education edits Markdown files with Write and Edit. Every edited file must be run through a link checker immediately after the edit, and the result must reach the agent so it can repair broken links. A system prompt instruction achieves this on about nine edits in ten. Which configuration makes the check run on every edit?
+
+- **A.** A `PostToolUse` hook matched to `Write|Edit` that runs the checker and returns its findings as additional context.
+- **B.** A stronger instruction, repeated in both tools' descriptions and the first user message.
+- **C.** A `Stop` hook that checks the whole folder when the agent finishes.
+- **D.** A `PreToolUse` hook matched to `Write|Edit` that runs the checker and denies the call when links are broken.
+
+**Answer: A.** Hooks run as code in the harness, so they fire on **every** matching event regardless of what the model decides. `PostToolUse` fires after the edit is applied and can add the checker's output to what the model sees next.
+
+**The others.** B leaves the check at the model's discretion. C runs once, at the end. D runs before the edit, so it checks the old file.
+
+### Practice 1.9: Four Hundred Turns of "Please Continue"
+
+A custom harness at Redgum Logistics, using client tools only, keeps calling the API until the reply contains `TASK COMPLETE`. A trace of a runaway session shows, at turn 7, `stop_reason: end_turn` with the content "The three manifests are reconciled and saved." The harness then sent "Please continue" 400 times. Which pattern is missing or misapplied?
+
+- **A.** Subagent isolation: run the reconciliation in a subagent and inspect only its final message.
+- **B.** Loop termination: continue only while `stop_reason` is `tool_use`, treat `end_turn` as finished, and cap the loop at 50 turns.
+- **C.** Memory: write completed work to a store the agent reads each turn.
+- **D.** Context management: compact before each request and restate the completion phrase in the summary.
+
+**Answer: B.** The loop this chapter describes ends when the model **stops asking for tools**. Ending on a magic phrase makes termination depend on wording, and without a turn cap nothing stops a runaway.
+
+**The others.** A keeps the string-matching harness. C misreads a trace in which the model reported completion correctly. D blames context length for a failure at turn 7.
+
 ## What to Remember
 
 - The **ownership ledger**: every path has **two columns**, what **leaves the codebase** and what arrives as an **inherited assumption**, and a choice made from **one column** is **not a choice**. Adopting the SDK removes **loop, dispatch and history** and installs a **subprocess per session** writing **transcripts to local disk**.
