@@ -1,12 +1,14 @@
 # Chapter 17: REST, Versioning, Review: the Exam Beyond Claude
 
-**Summary**: *The third-heaviest skill on this paper barely mentions Claude. REST contracts, JSON that tolerates a field it has never met, concurrency you bound yourself, prompts held to the same review gate as code, a build that checks what genuinely regresses, and a migration that pins behaviour before it changes it. Revise the model alone and these arrive as ordinary engineering questions in unfamiliar dress, with nothing model-specific to answer them from. Getting one wrong costs exactly what getting a model question wrong costs, and there are more of them.*
+**Summary**: *On the blueprint this book was first written against, the third-heaviest skill barely mentioned Claude. REST contracts, JSON that tolerates a field it has never met, concurrency you bound yourself, prompts held to the same review gate as code, a build that checks what genuinely regresses, and a migration that pins behaviour before it changes it. Revise the model alone and these arrive as ordinary engineering questions in unfamiliar dress, with nothing model-specific to answer them from. Getting one wrong costs exactly what getting a model question wrong costs. The December 2026 blueprint no longer names these topics as a skill of their own, and they now arrive inside configuration, release and resilience scenarios instead.*
+
+> **December 2026 blueprint.** Owns no skill outright; supports **2.3** Configuration and SDLC Integration (Domain 2, Applications and Integration, 20%) and **2.4** Integration Resilience (Domain 2, Applications and Integration, 20%). See the coverage map.
 
 ## Seven Named Topics in This Skill, and None of Them Is About Claude
 
-Here is the blueprint clause this chapter owns, with nothing removed. **REST APIs**. **JSON**. **Asynchronous programming**. **Version control**. **Lifecycle integration**. **Code review**. **Refactoring**, at small and large scale.
+Here is the clause this chapter was written to, from the blueprint in force until 6 December 2026, with nothing removed. **REST APIs**. **JSON**. **Asynchronous programming**. **Version control**. **Lifecycle integration**. **Code review**. **Refactoring**, at small and large scale.
 
-Not one of those is a **Claude topic**. All of them are what a **competent engineer** does on an **ordinary Tuesday**, and together they are the **third-heaviest skill** on the paper.
+Not one of those is a **Claude topic**. All of them are what a **competent engineer** does on an **ordinary Tuesday**, and together they made up the **third-heaviest skill** on that paper. The December 2026 blueprint folds them into **Configuration and SDLC Integration** and **Integration Resilience**, where they turn up as the engineering half of a scenario that also mentions Claude.
 
 That combination produces a **revision failure** with a very predictable shape. Somebody reads every **published page** about the model, arrives well prepared on windows and tokens and tool schemas, and meets a scenario about **forty call sites**, a **deprecated parameter** and a **six-month window**. The scenario is about **migration risk**. Claude is the **set dressing**. A developer who has been revising the set dressing has nothing to bring.
 

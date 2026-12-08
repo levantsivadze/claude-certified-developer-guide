@@ -2,6 +2,8 @@
 
 **Summary**: *Every system you are asked to change already has properties nobody put in the request, and a cache dropped into a multi-tenant authorization path breaks one of them quietly, months later, once. This chapter covers the two sets of requirements that stand between a business direction and a design you can defend: the behaviours somebody can mark pass or fail, and the deployment constraints that surface only because somebody went and asked. Get the second set late and the repair is a migration, not a setting.*
 
+> **December 2026 blueprint.** Owns no skill outright; supports **2.2** Application Boundary and Surface Behavior (Domain 2, Applications and Integration, 20%) and **5.2** Model Tier Selection and Release Planning (Domain 5, Model Selection and Optimization, 12%). See the coverage map.
+
 ## The Request Describes the Change and the System Describes the Constraints
 
 A **ticket lands**. Put a **cache in front** of the **authorization module**, because the checks are slow and the page waits on them.

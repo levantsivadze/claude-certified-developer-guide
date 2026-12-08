@@ -2,6 +2,8 @@
 
 **Summary**: *A capability arrives and four mechanisms are offered for it, and at least three of them would work. That is the difficulty. Any rule beginning "always prefer" has stopped reading the requirement, because what fits is settled by the thing being packaged and never by a ranking of the packages. Two questions decide nearly every case: whether the work has to reach a live system, and how many consumers there are. This chapter teaches those two, what each mechanism charges, and the loading rules that decide whether a package runs on somebody else's machine.*
 
+> **December 2026 blueprint.** Owns **8.3** Capability Mechanism Selection (Domain 8, Tools and MCP, 10%). Also supports **3.2** Claude Code Customization and Extension (Domain 3, Claude Code, 8%). See the coverage map.
+
 ## Four Proposals Arrive for One Capability, and None of Them Is Absurd
 
 The **month-end reconciliation write-up** has to come out the way the **finance team produces** it. **Fixed section order**. **Wording nobody improvises**. A checklist run before it goes anywhere.

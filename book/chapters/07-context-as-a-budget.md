@@ -2,6 +2,8 @@
 
 **Summary**: *By the time an agent reaches its twentieth tool call, most of the window is holding work that is already finished. It was useful once. It is still being paid for on every request, and it is still competing for attention with the constraint you set three turns ago. This chapter covers where the budget goes before the current question is even added, why overspending shows up as odd behaviour rather than as an error, the two levers that reclaim room, and what compaction is allowed to throw away.*
 
+> **December 2026 blueprint.** Owns **6.1** Context Management for Long-Running Sessions (Domain 6, Prompt and Context Engineering, 15%). See the coverage map.
+
 ## Everything in a Request Draws on One Budget, Including What Is Already Finished
 
 Take an agent **twenty tool calls** into a task and count what the **window carries** before the **current instruction** is added.
@@ -46,6 +48,10 @@ Which is why **more room is not a treatment for drift**. A **window twice the si
 | Reach for it when | Old tool output is the bulk of the growth | The thread is long and continuity still matters |
 
 **Tool definitions** are a third source of pressure and answer to neither lever, because they sit at the **front of every request** rather than accumulating behind it. **Deferring them until Claude asks**, or **collapsing a call chain** into **one sandboxed script**, are the documented answers.<sup>[5]</sup> Chapter 9 owns those; chapter 8 owns caching.
+
+There is a third answer that is easy to forget because it involves no feature at all: **start fresh**. Both levers above assume the history is still worth carrying. When a task is **finished** and the next one is **unrelated**, it is not. A session that has been compacted several times shows the cost of keeping it: detail lost to repeated summaries turns up as **re-reading files** already read and **re-proposing approaches** already rejected. Anthropic's Claude Code guidance is to run **`/clear` between unrelated tasks**, and after **two failed corrections** to clear and write a better prompt rather than try a third.<sup>[10]</sup> Carry over what matters as a **short written note**, the conventions and decisions, and leave the transcript behind.
+
+So the choice reads from what fills the window. **Old tool output**: clear it. **A long conversation whose early decisions must stay available**: compact, and say what the summary must keep. **Bulky side work**: isolate it in a subagent (below). **A finished task**: start a new session.
 
 ## A Constraint That Lives Only in the History Is a Constraint Compaction May Delete
 
@@ -103,6 +109,8 @@ Wrong answers here are **competent engineering** aimed at the **wrong quantity**
 | A corpus far larger than any window is proposed for every prompt | Retrieve the relevant passages per query | A document-count limit, or splitting the corpus across parallel requests |
 | A later step depends on something an earlier one established | Pass it explicitly in the prompt that starts the step | Assuming it is visible because it happened in the same run |
 | Answers keep leaning on stale specifics from many turns ago | Compact, so the gist stays and the specifics lose weight | Truncating to the latest turn, or resetting every turn |
+| A long-running session has compacted repeatedly and the next task is unrelated | A fresh session with a short note of the conventions and decisions that carry over | Another compaction with keep-instructions, or delegating the new work from the degraded session |
+| A long dialogue with few tool calls nears the window, and early decisions must survive | Compaction with instructions on what the summary preserves | Clearing tool results, which has almost nothing to remove here, or truncating the oldest turns |
 | A prompt is already precise and a long multi-step run still drifts | Change what the window holds, not what the instruction says | Rewriting or lengthening the instruction, which cannot reach material that accumulated around it |
 
 One habit transfers past the table. For any option offered, ask whether it changes how **much room exists**, how **often something is discarded**, or what may be **discarded**. Drift answers only to the third.
@@ -137,3 +145,5 @@ One habit transfers past the table. For any option offered, ask whether it chang
 8. When a long session compacts, Claude Code summarizes the conversation history to fit the context window, and what happens to instructions depends on how they were loaded: path-scoped rules and nested CLAUDE.md files load into message history when their trigger file is read, so compaction summarizes them away with everything else, and a rule that must persist across compaction should have its `paths:` frontmatter dropped or be moved to the project-root CLAUDE.md; skill bodies are re-injected after compaction, but large skills are truncated to fit a per-skill cap and the truncation keeps the start of the file, so the most important instructions belong near the top of `SKILL.md`. Delegating large reads to a subagent keeps the file contents in the subagent's context window rather than the caller's. Anthropic, *Explore the context window* (Claude Code Docs, accessed 2026-09-09), [https://code.claude.com/docs/en/context-window](https://code.claude.com/docs/en/context-window)
 
 9. Prompt engineering guidance is scoped to success criteria that are controllable through prompting, and states that not every success criterion or failing evaluation is best solved by prompt engineering. Anthropic, *Prompt engineering overview* (Claude Platform Docs, accessed 2026-09-13), [https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/overview](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/overview)
+
+10. Every request sends the whole conversation, so unneeded context is still paid for; the documented habits include running `/clear` between unrelated tasks so the next task does not keep paying for the previous one's history, and, when Claude drifts, running `/clear` after two failed corrections and writing a better prompt instead of a third. Anthropic, *Best practices for Claude Code* (Claude Code Docs, accessed 2026-12-08), [https://code.claude.com/docs/en/best-practices](https://code.claude.com/docs/en/best-practices)

@@ -2,6 +2,8 @@
 
 **Summary**: *One sentence, written once, put in two different places, produces two systems that fail differently. That is the whole chapter. Where text sits decides how long it applies, how many copies exist, and whether a stranger who supplied a document can edit your rules by writing a line into it. Placement comes first. Clarity, examples, output constraints and the loop that improves them all sit on top of a sort you either did or skipped.*
 
+> **December 2026 blueprint.** Owns **6.2** Prompt Revision (Domain 6, Prompt and Context Engineering, 15%). See the coverage map.
+
 ## The Same Sentence in Two Places Is Two Different Systems
 
 Two prompts. Both carry the sentence *return one label from the fixed set and nothing else*, **spelled identically**.

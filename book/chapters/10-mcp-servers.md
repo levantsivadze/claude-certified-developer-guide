@@ -2,6 +2,8 @@
 
 **Summary**: *One capability, four teams, and a vendor interface that changes when it likes. Wire that integration into each application and the same repair happens four times, late, in four codebases. A server is the alternative: one implementation, several callers, released on a schedule of its own. This chapter covers what a server exposes and who decides to use each part, why transport is settled by where the server runs, which configuration scope shares a server and which keeps it private, and what changes when callers differ in privilege.*
 
+> **December 2026 blueprint.** Owns **8.2** MCP Server Development and Integration (Domain 8, Tools and MCP, 10%). See the coverage map.
+
 ## Four Applications, One Interface, and Four Copies of Every Breaking Change
 
 An internal **analytics platform**. **Four applications** want at it: a support assistant, a reporting agent, a developer tool, and something an external contractor uses. Each team **writes its own** schema, its own authentication, its own error handling. **Four descriptions of one operation**.

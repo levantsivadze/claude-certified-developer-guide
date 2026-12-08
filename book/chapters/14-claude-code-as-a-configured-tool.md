@@ -2,6 +2,8 @@
 
 **Summary**: *Claude Code gets configured before it gets trusted, and nearly every decision on this material is made once and then inherited by everybody afterwards. This chapter settles which permission mode fits the risk of the work, which file a setting belongs in so it reaches the people who need it, why a standard that must hold everywhere is declared once rather than copied into each repository, what each core component is for, and how an unattended run gets its output shape enforced instead of politely requested. Set the scope wrong and one afternoon's convenience becomes everybody's default.*
 
+> **December 2026 blueprint.** Owns **3.1** Claude Code Operation (Domain 3, Claude Code, 8%) and **3.2** Claude Code Customization and Extension (Domain 3, Claude Code, 8%). See the coverage map.
+
 ## The Mode Was Widened for One Refactor and Never Narrowed Again
 
 A **rename across forty files** is unbearable one approval at a time. So somebody **widens the permission mode**, finishes the rename, and moves on. Correct for the rename. **Nobody sets it back**. It reaches the **project's settings file**, **gets committed**, and a session opened to change one value now starts with the authority of a session that was going to rewrite a package.
@@ -79,6 +81,18 @@ Modes and rules **settle what runs unasked**. They say nothing about where you s
 
 Mode and gate are one **judgement seen twice**. A mode fixes a session's default posture. A gate **lifts one action** out of it.
 
+## Extensions Are Chosen by Who May Start Them and Shipped by Where They Must Arrive
+
+The December 2026 blueprint gives extension its own skill, and its scenarios turn on two questions the component table above already half answers.
+
+**Who may start it.** A skill's body stays out of context until it is invoked, which suits a long procedure used occasionally. By default Claude may invoke it whenever its description seems to match. For a procedure with **side effects**, such as a release, a deploy or a commit, that is the wrong default. Setting **`disable-model-invocation: true`** in the skill's frontmatter stops Claude from invoking it on its own, so it runs only when a person types `/name`.<sup>[11]</sup> A context-file section that says "wait to be asked" fails both ways: it occupies context in every session and leaves the decision with the model. A subagent with a release-shaped description invites exactly the delegation you wanted to rule out.
+
+**Where it must arrive.** A component that has to reach **many repositories** and **receive updates** is a **plugin**: one directory of skills, agents, hooks and MCP servers that installs and loads as **one unit**, usually from a **marketplace**.<sup>[12]</sup> Copying a `.claude` directory into each repository distributes a snapshot, and twelve snapshots drift. Folding a hook or a server into a shared context file turns something that executes into advice.
+
+Enabling is not installing. A plugin enabled at **project scope** is recorded in the committed `.claude/settings.json`, which **turns it on** for collaborators but **does not download it**: each clone still runs `claude plugin install <name>@<marketplace> --scope project`.<sup>[12]</sup> A **fresh CI runner** is a clone nobody ran that on, so a job calling the plugin's skill fails with the skill missing until the pipeline adds the marketplace and installs the plugin, or the runner image already carries it. Plugins installed at **user or local scope** are not available in **cloud sessions** either,<sup>[12]</sup> and a cloud session works from a **clone of the repository's remote**, not from your local checkout,<sup>[13]</sup> so anything a cloud task depends on has to be in the repository.
+
+**Which session it continues.** A pipeline that splits one investigation across two `-p` steps needs the second to continue the first. `--continue` resumes the **most recent** conversation, which is ambiguous on a runner shared by several jobs. Capturing `session_id` from the first run's JSON output and passing it to `--resume` continues **that specific conversation**.<sup>[14]</sup>
+
 ## How Wrong Answers Are Built on This Material
 
 Wrong options here describe **configurations real teams ship**. What makes one wrong is an **assumption underneath** it, and four cover almost everything.
@@ -97,6 +111,10 @@ Wrong options here describe **configurations real teams ship**. What makes one w
 | A downstream program consumes the run's output | Constrain the shape at the interface and validate on receipt | A firmer instruction, a regex over markdown, or a cleanup pass |
 | Edits keep landing at the wrong place in unfamiliar code | Map the flows and compare change points before editing | More reading, test-driven iteration, or one narrow session per module |
 | A team procedure carries instructions plus support scripts | A skill directory the tool discovers and loads on demand | Inlining it into the context file, or shipping it as a library |
+| A procedure with side effects must run only when a person asks | A skill with `disable-model-invocation: true`, run by its slash command | A description telling Claude to wait, a context-file section, or a subagent |
+| Several components must reach many repositories, versioned and updated | A plugin published through a marketplace | Copying `.claude` into each repository, or each engineer's home directory |
+| A plugin skill works on laptops and is missing on a fresh CI runner | Add the marketplace and install the plugin in the pipeline | Pasting the skill into `CLAUDE.md`, or pre-approving a skill that is not there |
+| A second headless step must continue the first on a shared runner | `--resume` with the `session_id` from the first run's JSON output | `--continue`, which picks whichever conversation ran last |
 | The action is hard to undo or reaches beyond the repository | A pause for a human, backed by a deny rule | A mode carried over from whatever the last task needed |
 | A job runs unattended and must behave the same on every machine | Pre-approved tools, a mode that never waits, a fixed output shape | A default that assumes somebody is at a prompt |
 
@@ -113,6 +131,8 @@ One **habit transfers** past the table. Before you compare options, ask what a f
 - **Five components by load behaviour**: **rules** load every session or on a path match; **skills** load their body on demand and **bundle scripts**, being **directories**; **commands** run when typed; **subagents** get their **own context window and tools**; **agent memory** is **written by Claude**, stored per repository, **machine-local**.
 - **`-p` runs one prompt and exits** and is the **former headless mode**; **`stream-json` streams events**; **`--json-schema` returns a validated `structured_output`**. An **unattended pipeline enforces the shape**, because **asking for a format** produces the intermittent behaviour already being reported. A **`-p` run starts in Manual** whatever the plan, and **`--bare` skips discovery** of hooks, skills, commands, subagents, plugins, MCP servers, memory and context files.
 - **Place the human gate by reversibility**: **no gate** where a **checkpoint or a diff** undoes it, a **pause plus a deny rule** where only another action can, and a **person** where nothing can. The **agent's own review is an input** to that decision, never the decision.
+- **Extensions by who may start them**: a skill with **`disable-model-invocation: true`** runs only when **typed**, which is where a **side-effecting procedure** belongs. **Plugins** carry skills, agents, hooks and MCP servers as **one versioned unit** from a **marketplace**. **Enabled at project scope is not installed**: each clone, CI runner included, still **installs** it, and **user- or local-scope plugins never reach a cloud session**.
+- **`--continue` takes the most recent conversation**; **`--resume <session_id>`** takes the one you name, which is the only safe choice on a **shared runner**.
 
 ## Endnotes for this chapter
 
@@ -135,3 +155,11 @@ One **habit transfers** past the table. Before you compare options, ask what a f
 9. Subagents preserving context by keeping exploration out of the main conversation, enforcing constraints by limiting which tools they may use, and being defined as files in `.claude/agents/` for a project or `~/.claude/agents/` for every project on a machine. Anthropic, *Create custom subagents* (Claude Code Docs, accessed 2026-09-09), [https://code.claude.com/docs/en/sub-agents](https://code.claude.com/docs/en/sub-agents)
 
 10. Non-interactive runs with `-p`; `--output-format` accepting `text`, `json` and `stream-json`, the last being newline-delimited JSON used with `--verbose` and `--include-partial-messages` to receive tokens as they are generated; `--output-format json` combined with `--json-schema` returning the structured result in a `structured_output` field, with an invalid schema rejected at startup; and `--bare` skipping auto-discovery of hooks, skills, custom commands, subagents, plugins, MCP servers, auto memory and CLAUDE.md so a run behaves the same on every machine. Anthropic, *Run Claude Code programmatically* (Claude Code Docs, accessed 2026-09-09), [https://code.claude.com/docs/en/headless](https://code.claude.com/docs/en/headless)
+
+11. A skill can be kept while stopping Claude from invoking it on its own by setting `disable-model-invocation: true` in its frontmatter, recommended for task content such as deployments, commits or code generation that you want to invoke directly with `/skill-name` rather than letting Claude decide when to run it. Anthropic, *Extend Claude with skills* (Claude Code Docs, accessed 2026-12-08), [https://code.claude.com/docs/en/skills](https://code.claude.com/docs/en/skills)
+
+12. A Claude Code plugin is a directory of skills, agents, hooks, MCP servers or other components that Claude Code installs and loads as one unit, most often from a marketplace, a catalog listing plugins and where to fetch each; at project scope the entry goes in the committed `.claude/settings.json`, which turns the plugin on for collaborators but does not download it to their machines, each collaborator also running `claude plugin install <name>@<marketplace> --scope project` once per clone; plugins installed at user or local scope are not available in cloud sessions. Anthropic, *Plugins overview* and *Install and manage plugins* (Claude Code Docs, accessed 2026-12-08), [https://code.claude.com/docs/en/plugins](https://code.claude.com/docs/en/plugins), [https://code.claude.com/docs/en/discover-plugins](https://code.claude.com/docs/en/discover-plugins)
+
+13. A cloud session's VM clones the current directory's GitHub remote at the current branch, not the local checkout, so local commits must be pushed first; every cloud session runs in a cloud environment whose saved configuration controls network access, environment variables and setup scripts. Anthropic, *Use Claude Code in the cloud* (Claude Code Docs, accessed 2026-12-08), [https://code.claude.com/docs/en/claude-code-on-the-web](https://code.claude.com/docs/en/claude-code-on-the-web)
+
+14. In non-interactive runs, `--continue` continues the most recent conversation and `--resume` with a session ID continues a specific one; when several conversations are running, the documented pattern captures `session_id` from `--output-format json` output and passes it to `--resume`. Anthropic, *Run Claude Code programmatically* (Claude Code Docs, accessed 2026-12-08), [https://code.claude.com/docs/en/headless](https://code.claude.com/docs/en/headless)

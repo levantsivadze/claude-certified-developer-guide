@@ -2,6 +2,8 @@
 
 **Summary**: *Every request to Claude carries the same four parts, and every failure worth debugging sits in one of three seams between them. Hold the seams apart and a whole family of scenarios answers itself: which failures deserve another attempt, which need repairing before the call leaves the building, and which arrive wearing a perfectly healthy status code. Muddle them and an afternoon disappears into adding backoff to a malformed request, or into a network ticket about an answer the model gave on purpose.*
 
+> **December 2026 blueprint.** Owns **2.4** Integration Resilience (Domain 2, Applications and Integration, 20%). Also supports **2.1** Messages API Mechanics (Domain 2, Applications and Integration, 20%). See the coverage map.
+
 ## Four Parts Go Out on Every Call, and the Fourth One Is a Contract
 
 **Write the call out by hand** once, in a scratch file nobody keeps. Not because it ships that way. Everything a client library does afterwards is one of these **four parts**, and a failure inside a layer nobody has looked at gets **misattributed to the nearest layer** somebody has.

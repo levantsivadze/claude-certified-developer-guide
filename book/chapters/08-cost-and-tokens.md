@@ -2,6 +2,8 @@
 
 **Summary**: *A conversation gets more expensive per exchange as it lengthens, while the questions stay exactly the same size. Nothing about the workload changed. The history went up again, and it will go up again next turn, and the turn after that. Read the bill that way and token budgeting, usage tracking and caching stop being three topics. They become one question asked three times: what is resent, what rate is it charged at, and what could be read back instead of processed again.*
 
+> **December 2026 blueprint.** Owns **5.3** Cost Diagnosis and Optimization (Domain 5, Model Selection and Optimization, 12%). See the coverage map.
+
 ## Turn Forty Costs More Than Turn One Because It Carries Turn One
 
 Ask a **short question** of a **long conversation** and you are **not billed** for a short question.

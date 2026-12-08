@@ -2,6 +2,8 @@
 
 **Summary**: *A release date is a completion criterion for the development work and for nothing else. What opens at go-live runs until the system is switched off, and it holds three jobs the build phase never had: watching the numbers, answering when they move, and planning around a dependency that retires on a schedule nobody on the team sets. This chapter covers the arc a Claude application moves through and the gates between its phases, which is where a decision to proceed gets made and, occasionally, refused.*
 
+> **December 2026 blueprint.** Owns no skill outright; supports **5.2** Model Tier Selection and Release Planning (Domain 5, Model Selection and Optimization, 12%) and **2.3** Configuration and SDLC Integration (Domain 2, Applications and Integration, 20%). See the coverage map.
+
 ## Go-Live Closes One Calendar and Opens One With No End Date
 
 The **release goes out**. Internal teams pick it up the same week. The **board empties**, the build channel goes quiet, and the humans who wrote the thing get **assigned somewhere else**.

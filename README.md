@@ -4,13 +4,13 @@
 
 ### What the Exam Actually Asks You to Build
 
-A practitioner guide for the Anthropic **CCDV-F** certification: 23 chapters, around 75K words, covering all 25 skills across the eight exam domains. Request mechanics and failure seams, model and thinking settings, prompt placement, structured output, context and cost, tools and MCP servers, agents and Claude Code, application design, configuration, tracing, prompt injection, guardrails, secrets, and what happens after deploy.
+A practitioner guide for the Anthropic **CCDV-F** certification: 23 chapters, around 95K words with endnotes, covering all 24 skills across the eight exam domains of the **December 2026 exam guide**. Request mechanics and failure seams, model and thinking settings, prompt placement, structured output, context and cost, tools and MCP servers, agents and Claude Code, application design, configuration, tracing, prompt injection, guardrails, secrets, and what happens after deploy.
 
 The editorial position is this: nearly every wrong answer on this exam is a mechanism that works perfectly well somewhere else. A Skill where a server was needed, a context file where a hook was needed, a retry where the failure was permanent. So knowing that a mechanism exists is worth very little, and knowing what it is for is worth almost everything. The book argues each choice to the point where the boundary between two mechanisms is visible, on the theory that reasoning transfers to a scenario nobody has seen and a memorised feature list does not.
 
-The other thing worth knowing before you start: **a third of this exam is not about Claude.** Domain 2 alone is 33.1% and covers REST semantics, versioning, review discipline and application boundaries. Domain 4, on evaluation, testing and debugging, is 2.6%. That is a thirteen-fold spread, and a reader who budgets study time by how interesting a topic looks will spend their evenings in the wrong place.
+The other thing worth knowing before you start: **the exam changed on 7 December 2026.** It is now 70 items, 60 of them scored, and the domain weights are much flatter than before. Applications and Integration fell from 33.1% to 20%, while evaluation, testing and debugging rose from 2.6% to 10% and Claude Code from 3.1% to 8%. A reader who budgets study time by the old weights will spend their evenings in the wrong place. See [December 2026 exam update](#december-2026-exam-update) for what changed in the book.
 
-> **Tested.** I sat CCDV-F on 14 September 2026 and [passed](https://www.credly.com/earner/earned/badge/a7e99fb7-93cb-44c9-bc7e-176ce5e860cf). There were no other books, tutorials or courses.
+> **Tested.** I sat CCDV-F on 14 September 2026 and [passed](https://www.credly.com/earner/earned/badge/a7e99fb7-93cb-44c9-bc7e-176ce5e860cf), on the exam guide in force before 7 December 2026. There were no other books, tutorials or courses.
 
 ## How the chapters are built
 
@@ -85,20 +85,20 @@ The published blueprint lists eight domains in a fixed order, and this book does
 
 Blueprint order is a filing system. It groups skills by the department that owns them, which is the correct way to write an exam and the wrong way to learn anything, because it separates decisions that get made in the same hour and joins decisions that are months apart. Choosing a request shape and knowing who is waiting for it are one act, and the blueprint files them under different skills. So the chapters run in the order the work happens: what a call is, then what the model does with it, then what you feed it, then what you let it call, then whether it needs a loop at all, then the application around it, then everything that goes wrong, then go-live.
 
-An ordering bet like that is only defensible if it costs no coverage, so the book carries a proof of it. The [Coverage Map](./book/chapters/95-coverage-map.md) is generated from the blueprint and from the book's own structure, and it **fails to build if any skill is unclaimed or claimed twice**, and again if it names a chapter that is not on disk.
+An ordering bet like that is only defensible if it costs no coverage, so the book carries a proof of it. The [Coverage Map](./book/chapters/95-coverage-map.md) maps **every skill to exactly one owning chapter**, with the chapters that support it alongside. The original map was generated from the blueprint and failed to build if any skill was unclaimed or claimed twice; the December 2026 revision was rebuilt by hand to the same rule.
 
 ## The eight domains
 
-Weights are the published ones, and this blueprint gives a weight per **skill** rather than only per domain, which is finer detail than most certifications hand out. Read the chapter numbers as where this book spends its pages.
+Weights are for the exam from 7 December 2026, which publishes them per domain. The earlier weight follows in brackets. Read the chapter numbers as where this book spends its pages.
 
-- **Applications and Integration** (33.1%, Chs [3](./book/chapters/03-the-api-surface-you-will-be-asked-about.md), [15](./book/chapters/15-requirements-before-architecture.md), [16](./book/chapters/16-designing-the-application.md), [17](./book/chapters/17-the-engineering-around-the-model.md), [18](./book/chapters/18-configuration-as-a-tracked-artifact.md), [23](./book/chapters/23-shipping-and-what-comes-after.md)): the largest domain by a wide margin and the one candidates under-read, because half of it is ordinary software engineering pointed at an unusual dependency. Who is waiting decides the request shape. A boundary exists whether or not anybody drew it. The constraint that predates the request and appears in nobody's description of the work. Versioning, review, idempotent retries, and the fact that a prompt edited in production is a deployment.
-- **Model Selection and Optimization** (16.8%, Chs [1](./book/chapters/01-what-the-exam-is-actually-testing.md), [2](./book/chapters/02-how-a-request-reaches-claude.md), [4](./book/chapters/04-choosing-a-model.md), [8](./book/chapters/08-cost-and-tokens.md)): why one request run twice returns two answers and nothing is broken, the four parts every call carries and the three seams between them, model and thinking and effort as three settings rather than one quality dial, and cost as a function of what you resend rather than what you ask.
-- **Agents and Workflows** (14.7%, Chs [12](./book/chapters/12-workflow-or-agent.md), [13](./book/chapters/13-building-the-agent.md)): the test that settles workflow against agent before any comparison starts, five workflow shapes each selected by a different thing the task leaves open, what a coordinator owns at every handoff, and the two columns of what adopting a framework deletes and what it installs.
-- **Prompt and Context Engineering** (11.0%, Chs [5](./book/chapters/05-prompts-that-hold-their-shape.md), [6](./book/chapters/06-output-a-program-can-consume.md), [7](./book/chapters/07-context-as-a-budget.md)): sorting a prompt by how long its text applies and who could have written it, the difference between a response that is addressable and one that is true, and the material that already did its job and is still being resent every turn.
-- **Tools and MCPs** (10.6%, Chs [9](./book/chapters/09-tools-claude-selects-correctly.md), [10](./book/chapters/10-mcp-servers.md), [11](./book/chapters/11-built-in-custom-skill-or-mcp.md)): a tool description read as an input rather than as documentation, the sentence naming what this tool does *not* serve, transport following process locality, and the one question that removes two of four candidate mechanisms before you compare anything.
-- **Security and Safety** (8.1%, Chs [20](./book/chapters/20-untrusted-input.md), [21](./book/chapters/21-guardrails-that-hold.md), [22](./book/chapters/22-secrets-and-identity.md)): injected instructions weighed alongside yours because from inside the sequence they are the same kind of thing, defences ranked by how far outside the writable channel they sit, the moment in a sequence where something actually declines, and a credential treated as a population of copies with a reach and a lifespan each.
-- **Claude Code** (3.1%, Ch [14](./book/chapters/14-claude-code-as-a-configured-tool.md)): authority handed over once in a file and inherited by every session afterwards, what a resumed session restores and the two modes it never does, and why an absolute prohibition belongs in a hook rather than in a context file.
-- **Eval, Testing, and Debugging** (2.6%, Ch [19](./book/chapters/19-evals-testing-and-tracing.md)): the smallest domain on the blueprint. What a single check can observe, and why a suite of green tests and a broken product are perfectly consistent.
+- **Applications and Integration** (20%, was 33.1%; Chs [2](./book/chapters/02-how-a-request-reaches-claude.md), [3](./book/chapters/03-the-api-surface-you-will-be-asked-about.md), [16](./book/chapters/16-designing-the-application.md), [18](./book/chapters/18-configuration-as-a-tracked-artifact.md), with [15](./book/chapters/15-requirements-before-architecture.md), [17](./book/chapters/17-the-engineering-around-the-model.md) and [23](./book/chapters/23-shipping-and-what-comes-after.md) in support): still the largest domain, now about the Messages API, application boundaries, configuration and resilience rather than general software engineering. Who is waiting decides the request shape. A boundary exists whether or not anybody drew it. Errors sort by whether the clock could change them, and a prompt edited in production is a deployment.
+- **Agents and Workflows** (17%, was 14.7%; Chs [12](./book/chapters/12-workflow-or-agent.md), [13](./book/chapters/13-building-the-agent.md)): the test that settles workflow against agent before any comparison starts, runtime choice between a custom loop, the Agent SDK and Managed Agents, hooks that fail closed, setting sources, and what a coordinator owns at every handoff.
+- **Prompt and Context Engineering** (15%, was 11.0%; Chs [5](./book/chapters/05-prompts-that-hold-their-shape.md), [6](./book/chapters/06-output-a-program-can-consume.md), [7](./book/chapters/07-context-as-a-budget.md)): sorting a prompt by who could have written it, structured output and defensive parsing, grounding with citations and a permitted "not found", and clearing, compacting or starting fresh in a long session.
+- **Model Selection and Optimization** (12%, was 16.8%; Chs [1](./book/chapters/01-what-the-exam-is-actually-testing.md), [4](./book/chapters/04-choosing-a-model.md), [8](./book/chapters/08-cost-and-tokens.md)): why one request run twice returns two answers and why the sampling dial is gone, model and thinking and effort as three settings rather than one quality dial, release planning, and cost as a function of what you resend.
+- **Eval, Testing, and Debugging** (10%, was 2.6%; Ch [19](./book/chapters/19-evals-testing-and-tracing.md)): the domain that grew most. Choosing a grader, a case set and a number that make a release decision defensible, calibrating a judge on cases it was not tuned on, and locating a failure in the integration layer or in the model's output.
+- **Tools and MCP** (10%, was 10.6%; Chs [9](./book/chapters/09-tools-claude-selects-correctly.md), [10](./book/chapters/10-mcp-servers.md), [11](./book/chapters/11-built-in-custom-skill-or-mcp.md)): a tool description read as an input rather than as documentation, transport following process locality, and the one question that removes two of four candidate mechanisms before you compare anything.
+- **Claude Code** (8%, was 3.1%; Ch [14](./book/chapters/14-claude-code-as-a-configured-tool.md)): authority handed over once in a file and inherited by every session afterwards, skills only a person may start, plugins that are enabled but not installed, and resuming the right headless session.
+- **Security and Safety** (8%, was 8.1%; Chs [20](./book/chapters/20-untrusted-input.md), [21](./book/chapters/21-guardrails-that-hold.md), [22](./book/chapters/22-secrets-and-identity.md)): injected instructions weighed alongside yours, defences ranked by how far outside the writable channel they sit, and a credential treated as a population of copies with a reach and a lifespan each.
 
 Each chapter names the mistakes that wrong answers are built out of, in bold, because a mistake you can name is one you can recognise in an option list you have never seen.
 
@@ -141,15 +141,38 @@ Both are attached to the [latest release](https://github.com/vkorost/claude-cert
 - `README.md`: this file.
 - `book/chapters/`: every chapter as an individual Markdown file, plus the preface, the coverage map, and the glossary. Endnotes sit at the end of each chapter that has them, with the source URL in the note.
 - `book/Claude-Certified-Developer-Foundations-Cover.jpg`: the cover.
+- `book/claude-certified-developer-guide-social-800x400.jpg`: the social preview card.
 - [`LICENSE`](./LICENSE): CC BY-NC-SA 4.0.
 
 The PDF and EPUB are attached to the release instead of committed. Both are already-compressed archives that git cannot delta, so committing them would store a near-complete copy per revision and grow the repository permanently.
 
 The documentation vaults, the pipeline, and the working files are not published. Neither is any exam-question material: the credential's exam guide places exam content under NDA, and nothing of that kind appears in this book, in this repository, or in any file linked from it.
 
+## December 2026 exam update
+
+The exam changed on 7 December 2026, and the book was revised for it on 8 December 2026.
+
+**What changed in the exam.** It now has 70 items (60 scored, 10 unscored), written as scenarios, with new domain weights and 24 skills in place of 25. These figures come from third-party summaries of the updated exam guide, [Preporato's open study guide](https://github.com/preporato/claude-certification-guide/blob/main/ccdv-f/guide.md) and Matthew Purcell's December 2026 practice set, which agree with each other. They are not the official guide, so confirm them against Anthropic's published exam guide.
+
+**What changed in the book.**
+
+- The preface, this README and the [Coverage Map](./book/chapters/95-coverage-map.md) carry the new format, weights and skills, with the old weights kept for comparison.
+- Every chapter opens with a note naming the December skills it owns or supports.
+- New material, each claim cited to current documentation:
+  - **Ch 19:** designing an evaluation (grader choice, judge calibration on held-out labels, pass@k against pass^k, per-class reporting), plus empty retrieval and missing tool definitions as integration failures.
+  - **Ch 6:** grounding and citations, including the rule that citations and structured outputs cannot share a request.
+  - **Ch 14:** skills only a person may start, plugins enabled but not installed on CI runners and cloud sessions, and `--resume` with a session ID.
+  - **Ch 13:** hook callbacks that fail open, and `setting_sources` replacing its default.
+  - **Ch 7:** when to start a fresh session instead of compacting.
+  - **Ch 3:** image downscaling and cropping.
+  - **Chs 1 and 4:** API version `2026-10-21` removing `temperature`, `top_p` and `top_k`.
+- Chapters 15, 17 and 23 now support skills rather than owning them.
+
+The practice set was read as a list of topics the new exam weights, in the same way the YouTube recordings described above were. None of its questions appear in the book, and no sentence of the book rests on it alone.
+
 ## Coverage cutoff
 
-Documentation sources were consulted through September 2026, and the exam guide is the current published version. The Claude platform, Claude Code and MCP are under active development, and the model lineup in particular moves faster than any book about it. The text documents behaviour as of its writing date. Verify time-sensitive claims against current documentation before relying on them for a production decision or for the exam.
+Documentation sources were consulted through September 2026, with the December 2026 additions checked against the documentation on 8 December 2026. The book follows the exam guide effective 7 December 2026, as described above. The Claude platform, Claude Code and MCP are under active development, and the model lineup in particular moves faster than any book about it. The text documents behaviour as of its writing date. Verify time-sensitive claims against current documentation before relying on them for a production decision or for the exam.
 
 ## AI assistance, scope of
 

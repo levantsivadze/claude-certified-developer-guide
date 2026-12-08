@@ -2,6 +2,8 @@
 
 **Summary**: *Two systems can be built on one model, one tool set and one goal, and still differ entirely in who decides what happens next. Lean too far toward autonomy and you pay a model call to reach a conclusion somebody reached years ago, on a bill that runs to fifteen times a chat once the work fans out. Lean too far the other way and the design fails on the first input that does not fit the route it was handed. This chapter is the architecture arranged around one question: what is genuinely not known before the run starts.*
 
+> **December 2026 blueprint.** Owns **1.1** Architecture and Runtime Selection (Domain 1, Agents and Workflows, 17%) and **1.3** Agent Pattern Diagnosis (Domain 1, Agents and Workflows, 17%). See the coverage map.
+
 ## Every Step You Can Write Down in Advance Is a Step No Model Needs to Choose
 
 A team wants an assistant for their **code review**. The **sequence is already settled**, because humans have been **running it by hand** for **two years**. Pull the diff. Check it against the house style rules. Look for tests that should have moved and did not. Summarise what changed. Post the summary.

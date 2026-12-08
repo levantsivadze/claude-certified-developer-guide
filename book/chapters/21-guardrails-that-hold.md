@@ -2,6 +2,8 @@
 
 **Summary**: *A control counts as a guardrail only if it still works on a run where the model has already decided wrongly. That one test sorts this whole skill, and it demotes most of what teams actually write down. Sort each control twice: does it need the model to cooperate, and does it run before the effect lands. Hooks, permission rules, identity scope and OS isolation survive both questions. A rule agreed in a meeting and typed into a prompt survives neither, and nobody finds that out on a quiet day.*
 
+> **December 2026 blueprint.** Owns **7.2** Deterministic Guardrails and Least Privilege (Domain 7, Security and Safety, 8%). Also supports **3.2** Claude Code Customization and Extension (Domain 3, Claude Code, 8%). See the coverage map.
+
 ## The Rule Was Agreed by Everyone and Refused by Nothing
 
 A team decides their agent writes into **one output directory** and nowhere else. The sentence goes into the **standing instruction** and into the project's **context file**. It gets reviewed, agreed, and shipped.

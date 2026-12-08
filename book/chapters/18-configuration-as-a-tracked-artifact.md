@@ -2,6 +2,8 @@
 
 **Summary**: *Something regressed, three things moved since the last good state, and not one of them left a commit. That is the whole subject. This chapter makes every input to your system a value somebody chose and wrote down: the canonical model identifier rather than the pointer that advances on its own, a prompt version with a name a rollback can reach, plugin dependencies held inside a tested range, and each setting in the file whose reach matches who needs it. Get this wrong and the bill arrives later, as a regression nobody can attribute and nothing to roll back to.*
 
+> **December 2026 blueprint.** Owns **2.3** Configuration and SDLC Integration (Domain 2, Applications and Integration, 20%). Also supports **5.2** Model Tier Selection and Release Planning (Domain 5, Model Selection and Optimization, 12%). See the coverage map.
+
 ## Nobody Can Name the Change That Caused the Regression
 
 A **summarisation service** starts returning a payload the **downstream parser cannot read**. It worked in March. The **release log is empty** for six weeks, so on the evidence in front of you, **nothing changed**.

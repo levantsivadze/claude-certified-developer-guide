@@ -2,6 +2,8 @@
 
 **Summary**: *An interview asks whether you can build the thing. This exam asks whether you reached for the right mechanism, and almost every wrong answer it offers is a mechanism that works perfectly well somewhere else. That is the difficulty, and it is not a difficulty you can read past. This chapter sets the distinction up on the smallest material in the syllabus: what a token is, what the window is, why one request run twice returns two different answers, and which dial does which job. Four facts. A surprising number of later questions collapse once you hold them straight.*
 
+> **December 2026 blueprint.** Owns **5.1** Generation Mechanics and Model Options (Domain 5, Model Selection and Optimization, 12%). See the coverage map.
+
 ## The Same Request Twice Returns Two Different Answers, and Nothing Is Broken
 
 Send a request. Send it again, **byte for byte identical**. The two responses will often **differ in wording**, sometimes in structure, occasionally in whether a particular caveat shows up at all.
@@ -14,7 +16,9 @@ Usually **nothing is varying**. **Generation proceeds one token at a time**, and
 
 That is the first place this **exam separates from an interview**. An interviewer watching you debug would accept "it varies, that is expected" and move on. A scenario here will **describe the variation**, put a **plausible defect** beside it, and ask what you tell the teammate who found it. The **scored answer** is the one that **names the mechanism** and then says what the **application** does about it, because a developer who stops at "that is expected" has **explained the behaviour** and **shipped nothing**.
 
-What the application does about it is **validation**, a **retry on failure**, and **sampling settings** where **consistency** matters more than **variety**. None of those make the model repeat itself. They make the **surrounding system tolerant** of the fact that it will not.
+What the application does about it is **validation**, a **retry on failure**, and **constraint**, a schema where a program consumes the output. None of those make the model repeat itself. They make the **surrounding system tolerant** of the fact that it will not.
+
+The **sampling dial has also been taken away**. API version `2026-10-21` removes `temperature`, `top_p` and `top_k` from the Messages API: a request sending any of them returns a **`400` on every model**.<sup>[8]</sup> On earlier API versions the same parameters were already rejected on recent models (chapter 4). So "set temperature to 0" is now wrong twice: it was **never a determinism switch**, and on the current API it is **not a request you can send**. A test that needs stable results asserts on **properties every correct answer shares**, such as required fields, allowed values and facts present, and measures the **pass rate over repeated trials** rather than demanding one exact string.
 
 Hold on to the shape of that answer. It **recurs**: a **property of the technology**, then the **component that absorbs** it. An option that offers only the first half is **describing the world**. An option that offers only the second half is treating a **permanent property as a bug** with a fix.
 
@@ -102,7 +106,7 @@ One habit is worth more than the table. When two options both **look reasonable*
 ## What to Remember
 
 - A **token is the unit** of **billing**, of the **window**, and of **reasoning spend**, worth roughly **3.5 English characters** in Claude. **Input, output and thinking** are all counted in it, at **different rates**.
-- Each **token is chosen by sampling**, so one **request run twice** can **return different text**, and that holds **even at temperature 0**. It is a **property of how generation works**, not a **defect** in how the request was built.
+- Each **token is chosen by sampling**, so one **request run twice** can **return different text**, and that holds **even at temperature 0**. It is a **property of how generation works**, not a **defect** in how the request was built. Since API version **`2026-10-21`** the sampling parameters are **removed altogether**, so sending `temperature` returns a **`400`**: test for **properties over repeated trials**, not one exact string.
 - **Temperature selects; the window holds**. A **capacity problem never responds** to a **sampling parameter**, and **inconsistent wording** never responds to **trimming the input**.
 - The **context window is working memory, not storage**: it is **finite** and **recall degrades** as it fills, which Anthropic calls **context rot**. **Anything that must be cross-referenced** has to be in the **same request**.
 - **Model, thinking and effort** are **three independent settings**, not one **quality dial**. **Fast mode** is a **speed setting**, buying output tokens per second at **premium pricing** rather than capability.
@@ -124,3 +128,5 @@ One habit is worth more than the table. When two options both **look reasonable*
 6. Toggling thinking modes invalidates prompt caching. Anthropic, *Thinking* (Claude Platform Docs, accessed 2026-09-09), [https://platform.claude.com/docs/en/build-with-claude/thinking](https://platform.claude.com/docs/en/build-with-claude/thinking)
 
 7. Prompting techniques including the use of worked examples are documented as a means of improving adherence to a required output shape. Anthropic, *Prompt engineering overview* (Claude Platform Docs, accessed 2026-09-09), [https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/overview](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/overview)
+
+8. API version `2026-10-21` changes the Messages API so that the `temperature`, `top_p` and `top_k` request parameters are removed, and a request that sends any of them returns a 400 error on every model; the same version returns a 400 error for a `document` block placed directly in an `assistant` message, and for a `text` block with a non-empty `citations` array in a `user` message; Anthropic recommends using the latest API version whenever possible. Anthropic, *API versions* (Claude Platform Docs, accessed 2026-12-08), [https://platform.claude.com/docs/en/api/versioning](https://platform.claude.com/docs/en/api/versioning)

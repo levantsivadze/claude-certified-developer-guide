@@ -14,11 +14,13 @@ What software is bad at is knowing the edge of what it knows. That is what the r
 
 You have the exam booked, or you are deciding whether to book it. That is the only reader considered here, and it settled every argument about what to include.
 
-The exam is **53 items in 120 minutes**, multiple choice and multiple response, each item telling you how many answers to select. It is scored 100 to 1,000 and **720 passes**. Behind it sits a published blueprint of **8 domains and 25 skills**, with a weight given for each skill rather than only for each domain, which is finer detail than most certifications hand out. This book is organised around that blueprint and the back matter maps every skill to the chapter that owns it.
+The exam changed on **7 December 2026**. It is now **70 items in 120 minutes**, of which **60 are scored** and 10 are unscored trial items you cannot tell apart, written as **scenarios**: multiple choice and multiple response, each item telling you how many answers to select. It is scored 100 to 1,000 and **720 passes**. Behind it sits a blueprint of **8 domains and 24 skills**, weighted per domain.\* The book was first written against the earlier guide, 53 items over 25 skills with a weight for each, and has been revised for the new one: the back matter maps every December skill to the chapter that owns it.
+
+\* *These figures come from third-party summaries of the updated exam guide, which agree with one another; the coverage map names them. Confirm them against Anthropic's published guide.*
 
 One rule governed the writing. Every paragraph had to **earn its place against something the exam tests**. Not against being interesting, not against being complete, not against sounding thorough. A passage that would not help you answer something you would otherwise miss is not in here.
 
-There is good writing on building with these models and almost none of it is arranged around what you will be asked. This is not a survey. It is roughly **72,000 words** aimed at 25 named skills, which is a weekend to read and an evening to skim again. The length is a decision, not an accident: **a book you finish beats a book you admire**, and the ground is wide enough that a complete treatment would never be read by the person who most needs it.
+There is good writing on building with these models and almost none of it is arranged around what you will be asked. This is not a survey. It is roughly **95,000 words**, endnotes included, aimed at 24 named skills, which is a weekend to read and an evening to skim again. The length is a decision, not an accident: **a book you finish beats a book you admire**, and the ground is wide enough that a complete treatment would never be read by the person who most needs it.
 
 ## What the Exam Is Actually Like
 
@@ -26,7 +28,7 @@ Two properties of this exam shape the whole book, and both are worth knowing bef
 
 **Nearly every wrong answer is a mechanism that works.** Options are not built from nonsense. They are built from real features used one step out of place: a Skill where a server was needed, a context file where a hook was needed, a retry where the failure was permanent. So knowing that a mechanism exists is worth very little here, and knowing what it is for is worth almost everything.
 
-**A third of it is not about Claude.** Domain 2 alone is **33.1%** and it covers REST semantics, versioning, review discipline and application boundaries. Domain 4, which covers evaluation, testing and debugging, is **2.6%**. That is a thirteen-fold spread, and a reader who budgets study time by how interesting a topic is will spend their evenings in the wrong place. The coverage map at the back prints every weight so you can spend them deliberately.
+**No domain is safe to skip.** The earlier blueprint put a third of the paper in one domain and 2.6% in another. The December blueprint is flat: the largest domain, Applications and Integration, is **20%**, the smallest are **8%**, and evaluation, testing and debugging went from 2.6% to **10%**. A reader who still budgets by the old weights will under-read chapters 14 and 19 and over-read the general software engineering of chapters 15, 17 and 23. The coverage map at the back prints both sets of weights so you can see what moved.
 
 ## How a Chapter Is Built
 

@@ -2,6 +2,8 @@
 
 **Summary**: *Nothing about the dangerous input is malformed. It is a ticket, a document, a fetched page: exactly the material the system was built to read, carrying one sentence addressed to the model instead of to a reader. Any defence you write as a sentence is read by the same reader, on the same footing, and a persuaded reader follows the other one. This chapter sorts security controls by one property, whether the attacker's text can reach the place a control lives, and that sort settles most of what this skill asks.*
 
+> **December 2026 blueprint.** Owns **7.1** Prompt Injection and Jailbreak Defense (Domain 7, Security and Safety, 8%). See the coverage map.
+
 ## A Ticket That Passes Validation and Still Contains an Order
 
 Your agent handles **support tickets**, and tickets **come from the public**. One arrives. The subject line is a subject line, the body is prose, every field **holds the type it declares**. Somewhere in that body sits a sentence **written for the model** rather than for the human who will read the reply.

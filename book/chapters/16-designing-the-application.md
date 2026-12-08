@@ -2,6 +2,8 @@
 
 **Summary**: *An application has an edge from the moment it exists: a place where material stops belonging to it and starts being read by a model. Leave that edge undrawn and it is still there, unchecked, because every component assumed the next one was looking. The chapter draws it five times over. What the interface already placed in front of your instruction, what may cross in either direction, what shape an answer has to hold to be consumed, when a conversation gets cleared, and which version of the machinery is running. Any one of them, wrong, produces the same symptom.*
 
+> **December 2026 blueprint.** Owns **2.2** Application Boundary and Surface Behavior (Domain 2, Applications and Integration, 20%). See the coverage map.
+
 ## Every Application Has an Edge, and It Exists Before Anyone Draws It
 
 Something goes in. A **ticket body**, a **fetched page**, a **customer record**, a **schema saying** what the answer has to look like. Something comes back out and **lands somewhere that acts** on it: a database write, a rendered reply, a call to a service that trusts what it was handed.
@@ -12,7 +14,7 @@ An **edge nobody drew** is not an edge that is missing. It is one where **nothin
 
 Three things have to be written down before an edge becomes a **crossing rule**: what is **permitted to cross**, which **single component decides**, and what happens to **material that fails** the decision. Drop the third and the arrangement still reports honestly and still **lets everything through**, because **logging a violation** and stopping one are different features. Drop the second and the check gets **implemented twice**, differently, and the **two copies drift**. No human owns a shared check, so nobody writes one.
 
-The blueprint names **five design areas** for a Claude application, and all five are the **same question** aimed at **different traffic**.
+The pre-December blueprint named **five design areas** for a Claude application, and the December 2026 skill **Application Boundary and Surface Behavior** covers the same ground: how instructions are read on each surface and what crosses the boundary. All five are the **same question** aimed at **different traffic**.
 
 | Design area | What it settles about the edge |
 |---|---|

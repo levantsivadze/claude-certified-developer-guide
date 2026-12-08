@@ -2,6 +2,8 @@
 
 **Summary**: *Three requests can carry the same model, the same prompt and the same document and still belong on three different endpoints. What separates them is who is holding still until the answer lands. Read that wrong and you pay full price for work nobody was watching, or you leave somebody staring at an empty panel while a perfectly good response assembles itself out of sight. This chapter is the API surface arranged around that question, from the shape of one message to the shape of forty thousand.*
 
+> **December 2026 blueprint.** Owns **2.1** Messages API Mechanics (Domain 2, Applications and Integration, 20%). See the coverage map.
+
 ## Who Is Waiting Is Established Before Anything Else and Changed Last
 
 Three requests. Identical model, identical instructions, identical attached document.
@@ -105,6 +107,8 @@ Vision is not a separate endpoint. An **`image` content block** sits in a user t
 Several images in one request are **analysed together**, which is what makes **page-by-page document work** possible. **Label each one** in the accompanying text so you can refer to it later. In a **multi-turn conversation** Claude keeps access to images from earlier turns, so a follow-up question about the first two does not **require resending** them.<sup>[6]</sup>
 
 One limit is easy to trip and hard to diagnose. **Past 20 image blocks** in a single request, a **tighter per-image dimension rule** applies to every image in that request, counting images you **resent from earlier turns** and images nested inside tool results. Blocks over the tighter limit are **rejected with a validation error** rather than being scaled down.<sup>[6]</sup>
+
+Below those hard limits sits a quieter one. Each model has a **maximum native resolution**, a long-edge limit and a visual-token limit, and an image larger than either is **downscaled before the model sees it**.<sup>[14]</sup> A 6,000-pixel photograph of a site plan arrives at a fraction of that, and the **small handwriting** in one corner may not survive the trip. Re-encoding the file changes nothing the model sees, and uploading it through the Files API changes only how the bytes travel. **Cropping to the region that matters** is what keeps the detail. Order helps a little as well: Claude works best when **images come before the text** that asks about them.<sup>[14]</sup>
 
 **PDFs enter as `document` blocks** and take the same three routes. The cost model is what to carry away. Each page is rendered as an image as well as read as text, so a **PDF is billed both ways**.<sup>[7]</sup> **Page count drives the total**, not file size. And both the size ceiling and the page ceiling apply to the **whole request payload** rather than to the document alone.<sup>[7]</sup>
 
@@ -217,3 +221,5 @@ One habit does **more work** than the table. **Name the waiting party out loud**
 12. Claude in Amazon Bedrock runs on AWS-managed infrastructure inside the AWS security boundary while using the same Messages API shape as Anthropic's first-party API, with AWS-native authentication paths. Anthropic, *Claude in Amazon Bedrock* (Claude Platform Docs, accessed 2026-09-09), [https://platform.claude.com/docs/en/build-with-claude/claude-in-amazon-bedrock](https://platform.claude.com/docs/en/build-with-claude/claude-in-amazon-bedrock)
 
 13. Accessing Claude in Microsoft Foundry bills Claude usage through the Azure Marketplace and manages cost through the Azure subscription, with resources holding security and billing configuration and deployments being the model instances called through the API. Anthropic, *Claude in Microsoft Foundry* (Claude Platform Docs, accessed 2026-09-09), [https://platform.claude.com/docs/en/build-with-claude/claude-in-microsoft-foundry](https://platform.claude.com/docs/en/build-with-claude/claude-in-microsoft-foundry)
+
+14. Each model has a maximum native image resolution, expressed as a long-edge limit and a visual-token limit, and images larger than either limit are downscaled before processing, to the largest size that fits the limits while preserving aspect ratio; the high-resolution tier (Claude 4.7 and later models) allows a 2,576-pixel long edge and the standard tier 1,568 pixels; Claude works best when images come before text, and an image-then-text structure is preferred where the use case allows. Anthropic, *Vision* (Claude Platform Docs, accessed 2026-12-08), [https://platform.claude.com/docs/en/build-with-claude/vision](https://platform.claude.com/docs/en/build-with-claude/vision)

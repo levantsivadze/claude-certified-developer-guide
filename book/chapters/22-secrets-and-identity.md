@@ -2,6 +2,8 @@
 
 **Summary**: *Treat a secret as a population rather than a value: however many copies of it exist, each with its own reach and its own remaining life. Three measurements decide what a leak costs, and every practice on this skill moves exactly one of them. How many copies exist. What one copy authorises on arrival. How long it keeps working once somebody else holds it. A fourth question decides whether anybody ever finds out, and it is the one with no symptom when the answer is nobody.*
 
+> **December 2026 blueprint.** Owns **7.3** API Key and Credential Handling (Domain 7, Security and Safety, 8%). See the coverage map.
+
 ## The Value Is Shown Once and Then Comes to Rest Wherever It Was Needed
 
 Create an API key in the Console. The **full secret** is **displayed once, at creation**. A **key you lose** cannot be viewed again.<sup>[1]</sup> That single display is a **decision about copies**. The **platform holds nothing** you can read back, so every copy from then on exists because somebody made one.

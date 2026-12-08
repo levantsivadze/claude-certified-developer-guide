@@ -2,6 +2,8 @@
 
 **Summary**: *A tool name carries three words and no edges. When a request could plausibly be served by either of two tools, the model settles it on the text you wrote, and text written as documentation for a colleague never states the one thing selection actually turns on: which requests belong to the tool next to it. This chapter covers the exchange, the description, the schema, checking arguments before you dispatch them, errors a model can act on, and why a tool set that grew by accretion charges you twice on every request.*
 
+> **December 2026 blueprint.** Owns **8.1** Tool Design and Response Shaping (Domain 8, Tools and MCP, 10%). See the coverage map.
+
 ## One Request, Two Tools, and Nothing in the Sentence to Separate Them
 
 "Pull up everything on Hartley."

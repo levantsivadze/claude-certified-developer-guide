@@ -2,6 +2,8 @@
 
 **Summary**: *A schema tells you the response arrived with the right fields carrying the right types. It says nothing about whether the numbers in those fields are true. Well formed, confidently worded and wrong is a common state, and no validator distinguishes it from well formed and right. This chapter covers the four things belonging between the model and your database: fixing the shape at generation, checking the response on receipt, parsing it so it survives surprises, and verifying content against something the model did not produce.*
 
+> **December 2026 blueprint.** Owns **6.3** Structured Output and Defensive Parsing (Domain 6, Prompt and Context Engineering, 15%) and **6.4** Grounding and Source Citation (Domain 6, Prompt and Context Engineering, 15%). See the coverage map.
+
 ## A Response Can Satisfy Every Rule You Wrote and Still Be Wrong
 
 Suppose a reporting pipeline lifts figures out of filings into a ledger. Responses come back as JSON, **every field present**, **every type matching**, the wording around each number calm and specific. Nothing raises anything, for weeks. Then a **reconciliation** turns up several figures that were **plausible, well formed and wrong**.
@@ -81,6 +83,20 @@ Two documented techniques narrow the problem beforehand. **Restricting Claude to
 
 One mirror case is worth holding. When two **credible sources disagree**, a single confident answer gets **manufactured rather than found**. **Averaging invents** a third figure nobody reported, **keeping the larger** one calls a preference a finding, and **searching until something backs** one of them is a hunt whose verdict was fixed before it began. Carry both, attributed, with the **conflict marked**. An output that **represents the disagreement** is the accurate one.
 
+## Grounding Needs a Source, a Way to Decline, and a Request That Can Carry Both
+
+A grounded answer rests on three things, and dropping any one of them produces a fluent answer with nothing under it.
+
+The first is a **source that actually arrived**. Ask the model to answer "from the passages below" when retrieval returned nothing and it is given an instruction with no material to satisfy it. What comes back still reads like an answer. Chapter 19 places that failure: the model's input was **incomplete**, so the fault sits in the **step that built the input**, not in the model.
+
+The second is **permission to decline**. Anthropic's first documented technique against hallucination is to let Claude **admit uncertainty**: say outright that "I don't have enough information" is an acceptable answer.<sup>[9]</sup> A grounded design that never names the **not-found path** has quietly told the model that an answer is always expected. Name the path, and make your code **detect empty retrieval** before the call, so the model is never asked to answer from nothing in the first place.
+
+The third is a **check a program can run**. The **citations** feature returns the passage behind each claim with a pointer into the supplied document, and because the API parses those pointers itself they are **guaranteed to point at real locations** in what you sent. A quote the model typed into a schema field carries no such guarantee.<sup>[8]</sup> The extracted `cited_text` is also **not billed as output tokens**.<sup>[8]</sup>
+
+Two documented rules decide how the request is built, and both surface as a **`400`** rather than as a quality problem. **Citations and structured outputs cannot share a request.** Enable citations on any document and also set `output_config.format`, and the API rejects the call, because citation blocks interleave with text in a way a strict JSON grammar cannot.<sup>[8]</sup> And citations are **all or none** across a request's documents: you cannot mix documents with citations enabled and documents without.<sup>[8]</sup>
+
+So when a design needs **verifiable sources** and a **machine-readable shape** at once, one of them has to move. Keep citations on the documents and carry the not-found case in plain instructions, or keep the schema and accept that the quotation field holds **generated text** your own code must check against the source. Asking for both in one request is not an option, whatever the retry policy.
+
 ## How Wrong Answers Are Built on This Material
 
 Wrong answers here describe **real engineering**, and somebody has shipped every one. **Four assumptions** produce most of them.
@@ -98,6 +114,8 @@ Wrong answers here describe **real engineering**, and somebody has shipped every
 | Credible sources disagree, or a claim must support somebody else's decision | Carry conflict and provenance as fields: source, excerpt, timestamp, verification state | Averaging, keeping the larger, or a narrative the reviewer reassembles |
 | Extraction routes everything on one confidence threshold | Name and exemplify the outcomes: absent-optional, unreadable-required, out of scope | One global cut, or retrying until every field fills |
 | The response is refused, truncated, or oddly cased | Branch on `stop_reason` before parsing; compare enums case-insensitively | Treating any `200` as a successful generation |
+| Answers must show the exact supporting passage and admit when the documents are silent | Citations on every document, with the not-found answer stated as acceptable | A schema field where the model types its own quotation, or citations plus `output_config.format` in one request |
+| Retrieval came back empty and the model answered anyway | Detect the empty result before the call and give the model a way to say nothing was found | A stronger model, or a validator on the invented answer |
 
 One habit transfers past the table. For any option offered as a **reliability fix**, ask what it would take for the output to be **wrong and still pass** it. If **nothing outside the model** was consulted, it answers the **shape question**.
 
@@ -111,6 +129,7 @@ One habit transfers past the table. For any option offered as a **reliability fi
 - **Defensive parsing survives** the surprise and still reports it: **tolerate unknown fields**, keep **absent, null and empty** distinct, **reject a type mismatch** rather than coercing a guess, **log every rejection**. The **silent drop** is the worse failure, since the **pipeline reports success** while **records disappear**.
 - A check **catches a confident wrong answer** only when its own correctness rests on something **established outside the model**. **Self-reported confidence**, **majority vote** and a **bigger model** all fail where the **answer itself fails**.
 - Independent verification is **arithmetic and lookups**: **recompute derived values**, **cross-check totals** against source records, enforce **domain range rules**, send violations to **human review**. **Provenance** is a field: **source type, excerpt, timestamp, verification state**. Conflicting credible sources are carried with the **conflict marked**, because **averaging invents a number** nobody reported.
+- **Grounding takes three things**: a **source that actually arrived**, **permission to say "not found"**, and **citations** a program can check. Citations are **guaranteed to point** into the supplied documents; a model-typed quotation is not. **Citations and `output_config.format` in one request return a `400`**, and citations are **all or none** across a request's documents.
 
 ## Endnotes for this chapter
 
@@ -127,3 +146,7 @@ One habit transfers past the table. For any option offered as a **reliability fi
 6. Documented techniques for minimising hallucinations include best-of-N verification, running Claude through the same prompt multiple times and comparing outputs on the basis that inconsistencies across outputs could indicate hallucinations; chain-of-thought verification; iterative refinement; and external knowledge restriction, explicitly instructing Claude to use only information from provided documents rather than its general knowledge. Anthropic, *Reduce hallucinations* (Claude Platform Docs, accessed 2026-09-09), [https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/reduce-hallucinations](https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/reduce-hallucinations)
 
 7. Citations ground responses in supplied source documents and return the exact passages that support each claim, so the sources behind a response can be tracked and verified. Anthropic, *Citations* (Claude Platform Docs, accessed 2026-09-09), [https://platform.claude.com/docs/en/build-with-claude/citations](https://platform.claude.com/docs/en/build-with-claude/citations)
+
+8. Citations are enabled by setting `citations.enabled=true` on each document, and a request cannot mix documents that have citations enabled with documents that do not; because the API parses citations and extracts `cited_text` directly, citations are guaranteed to contain valid pointers to the provided documents, and `cited_text` does not count toward output tokens; citations cannot be used together with structured outputs, so enabling citations on any user-provided document (`document` or `search_result` blocks) while also including `output_config.format` returns a 400 error, because citations require interleaving citation blocks with text output, which is incompatible with the strict JSON schema constraints of structured outputs. Anthropic, *Citations* (Claude Platform Docs, accessed 2026-12-08), [https://platform.claude.com/docs/en/build-with-claude/citations](https://platform.claude.com/docs/en/build-with-claude/citations)
+
+9. The documented basic strategies for reducing hallucinations begin with allowing Claude to say "I don't know", explicitly giving it permission to admit uncertainty, alongside using direct quotes for factual grounding and verifying claims with citations, retracting any claim for which no supporting quote can be found. Anthropic, *Reduce hallucinations* (Claude Platform Docs, accessed 2026-12-08), [https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/reduce-hallucinations](https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/reduce-hallucinations)
